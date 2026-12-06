@@ -334,6 +334,7 @@ function UsageScreen(props: {
                   now={limits.now}
                   failedLabels={limits.failedLabels}
                   selectedEnvironmentIds={selectedEnvironmentIds}
+                  onRetry={() => void limits.refresh()}
                   wide={wide}
                 />
               ) : (

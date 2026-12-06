@@ -23581,41 +23581,8 @@
   "59e6cdf357f52c19": "Linia pokazuje, gdzie byłoby zużycie w równym tempie.",
   "82f94ffdb2c10992": "Wykorzystać kredyt resetu?",
   "2ddc8e12899a5f25": "Wykorzystaj kredyt",
-  "41f3328940bf1211": ["Konto ", ["initials"]],
-  "21fbd82ecb2862c7": "Plan",
-  "542b6cc324265cb6": "Przez",
-  "b542cf2e60ab1a0a": "Zostało",
-  "d842db45f35ec58e": "Resetuje się",
-  "e686e0ac1986b577": "Równe tempo",
-  "9915572f1f5d2fac": ["Do tej pory zostało ", ["timeLeft"], "%"],
-  "1c882890d60a10ff": "Przywraca",
-  "978ddc74c8ebe025": ["+", ["percent"], "% puli"],
-  "1d276746d73a51bd": "Wykorzystywanie kredytu resetu…",
-  "06ec0d8964fa64d8": [["name"], ": zostało ", ["remaining"], "%"],
-  "a8a79aa2f38c0d46": "Segment",
   "6bbf019322d4310a": "Limit $0",
   "809a44f7d19a7a67": "Zarządzaj użyciem",
-  "a00e74aaa421c524": "zostało",
-  "79dc57b3b1a40f91": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "w ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "8bd6f07136317c8f": "Żaden dostawca w wybranych środowiskach nie raportuje limitów subskrypcji.",
   "2bebb2c9c65ced7b": "T3 Code nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj.",
   "d57eef71f53204b9": "Koszt",
@@ -24813,7 +24780,6 @@
   "c3a48b9bbe9004ae": "Pokaż wykorzystane limity",
   "3c6389b97a0c96f7": "Wypełniaj paski limitów od 0% do 100% wykorzystania zamiast zmniejszać pozostały limit.",
   "c63e9a5eafa16acb": "użycie limity paski kierunek wykorzystane pozostałe limit procent",
-  "8df7cab528d61531": "wykorzystano",
   "e0baa87d79ec7ed5": [["label"], ": wykorzystano ", ["used"], "%, ", ["resetsIn"]],
   "ce5c14971ba74aae": [["label"], ": wykorzystano ", ["used"], "%"],
   "cdf3d054142d3cdc": [
@@ -24834,9 +24800,137 @@
     "%"
   ],
   "1ce8ed8a85af072d": ["Wykorzystano ", ["used"], "% · okna zostało ", ["timeLeft"], "%"],
-  "aaece382549a115a": [["name"], ": wykorzystano ", ["used"], "%"],
   "ca834f7ebabb9f37": [["label"], ": wykorzystano ", ["used"], "% na ", ["accounts"], " kontach"],
   "39b83a62239554fc": "Zresetuj kierunek pasków limitów użycia do domyślnego",
-  "1d28859f957f9a4b": "Wykorzystano",
-  "4817dcff4ca87b3a": ["Do tej pory wykorzystano ", ["elapsed"], "%"]
+  "1e7d5340da745268": "Wymaga dostępu do użycia",
+  "9f6fcdf9345deec2": "Zezwól",
+  "e5b72721f81ce828": "Nie udało się odczytać limitów",
+  "6909e1d29bfd09a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " z ", ["total"], " kont ma ten limit"],
+        "few": [["count"], " z ", ["total"], " kont mają ten limit"],
+        "many": [["count"], " z ", ["total"], " kont ma ten limit"],
+        "other": [["count"], " z ", ["total"], " kont ma ten limit"]
+      }
+    ]
+  ],
+  "ac7a11b346b92d3d": "% w użyciu według konta",
+  "61abe222e99c17c0": "% pozostało według konta",
+  "3a62826e09abb20d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " konto wymaga dostępu do użycia"],
+        "few": [["count"], " konta wymagają dostępu do użycia"],
+        "many": [["count"], " kont wymaga dostępu do użycia"],
+        "other": [["count"], " konta wymaga dostępu do użycia"]
+      }
+    ]
+  ],
+  "03c5153e7db9cc31": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Nie udało się odczytać ", ["count"], " konta"],
+        "few": ["Nie udało się odczytać ", ["count"], " kont"],
+        "many": ["Nie udało się odczytać ", ["count"], " kont"],
+        "other": ["Nie udało się odczytać ", ["count"], " konta"]
+      }
+    ]
+  ],
+  "37bae809f2a5a446": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " zapisany reset"],
+        "few": [["count"], " zapisane resety"],
+        "many": [["count"], " zapisanych resetów"],
+        "other": [["count"], " zapisanego resetu"]
+      }
+    ]
+  ],
+  "a75e89e116de63d8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " z ", ["total"], " kont osiągnęło limit"],
+        "few": [["count"], " z ", ["total"], " kont osiągnęły limit"],
+        "many": [["count"], " z ", ["total"], " kont osiągnęło limit"],
+        "other": [["count"], " z ", ["total"], " kont osiągnęło limit"]
+      }
+    ]
+  ],
+  "07066556ad1bb4d7": [["label"], ": ", ["status"]],
+  "0d7cecfb8873b6c3": "W normie",
+  "7a02ebd70ebc6e40": "Nic jeszcze nie wykorzystano",
+  "f52b79231a32c197": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " koncie."],
+        "few": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " kontach."],
+        "many": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " kontach."],
+        "other": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " konta."]
+      }
+    ]
+  ],
+  "ea51325ab04c63b8": "Dodatkowe użycie jest ograniczone do 0 $.",
+  "1c4fb17381b71af7": ["Brak kont Codex, Claude i Grok. Pominięto: ", ["providers"], "."],
+  "31b64d7c9c779760": "Nie zgłoszono żadnych kont.",
+  "4dba4198ec9b3270": ["Wyczerpie się za około ", ["duration"]],
+  "a945a6b908426a80": "Limit osiągnięty",
+  "692497aa6f819bb4": "Każde konto osiągnęło swój limit",
+  "11cadbbf1df3ab9f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Limit osiągnięty na ", ["count"], " koncie, które go ma"],
+        "few": ["Limit osiągnięty na wszystkich ", ["count"], " kontach, które go mają"],
+        "many": ["Limit osiągnięty na wszystkich ", ["count"], " kontach, które go mają"],
+        "other": ["Limit osiągnięty na wszystkich ", ["count"], " konta, które go mają"]
+      }
+    ]
+  ],
+  "89183a5cf1729741": ["+", ["percent"], "% · ", ["day"]],
+  "ed3d33ec5b19a162": ["+", ["percent"], "% za ", ["duration"]],
+  "8c3b343082874d71": "Reset teraz",
+  "6f53b58a051a945b": ["Reset: ", ["day"]],
+  "e5e8ba5c8b18773d": ["Reset za ", ["duration"]],
+  "0c5ec35d625d4aeb": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " w użyciu"
+  ],
+  "044330f10ce6159c": [
+    "Pozostało ",
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    }
+  ]
 }

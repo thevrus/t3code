@@ -21829,41 +21829,8 @@
   "59e6cdf357f52c19": "Linjen visar var jämn förbrukning skulle ligga.",
   "82f94ffdb2c10992": "Använda en återställningskredit?",
   "2ddc8e12899a5f25": "Använd kredit",
-  "41f3328940bf1211": ["Konto ", ["initials"]],
-  "21fbd82ecb2862c7": "Abonnemang",
-  "542b6cc324265cb6": "Via",
-  "b542cf2e60ab1a0a": "Kvar",
-  "d842db45f35ec58e": "Återställs",
-  "e686e0ac1986b577": "Jämn takt",
-  "9915572f1f5d2fac": [["timeLeft"], " % kvar vid det här laget"],
-  "1c882890d60a10ff": "Återställer",
-  "978ddc74c8ebe025": ["+", ["percent"], " % av poolen"],
-  "1d276746d73a51bd": "Använder återställningskredit…",
-  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], " % kvar"],
-  "a8a79aa2f38c0d46": "Segment",
   "6bbf019322d4310a": "Tak på 0 $",
   "809a44f7d19a7a67": "Hantera användning",
-  "a00e74aaa421c524": "kvar",
-  "79dc57b3b1a40f91": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "om ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "8bd6f07136317c8f": "Ingen leverantör i de valda miljöerna rapporterar abonnemangsgränser.",
   "2bebb2c9c65ced7b": "T3 Code kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
   "d57eef71f53204b9": "Kostnad",
@@ -23021,7 +22988,6 @@
   "c3a48b9bbe9004ae": "Visa förbrukad användning",
   "3c6389b97a0c96f7": "Fyll gränsstaplarna från 0 % till 100 % använt i stället för att tömma den återstående kvoten.",
   "c63e9a5eafa16acb": "användning gränser staplar riktning använt återstående kvot procent",
-  "8df7cab528d61531": "använt",
   "e0baa87d79ec7ed5": [["label"], ": ", ["used"], " % använt, ", ["resetsIn"]],
   "ce5c14971ba74aae": [["label"], ": ", ["used"], " % använt"],
   "cdf3d054142d3cdc": [
@@ -23042,9 +23008,127 @@
     " % av fönstret kvar"
   ],
   "1ce8ed8a85af072d": [["used"], " % använt · ", ["timeLeft"], " % av fönstret kvar"],
-  "aaece382549a115a": [["name"], ": ", ["used"], " % använt"],
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], " % använt över ", ["accounts"], " konton"],
   "39b83a62239554fc": "Återställ riktning för användningsgränsstaplar till standard",
-  "1d28859f957f9a4b": "Använt",
-  "4817dcff4ca87b3a": [["elapsed"], " % använt vid det här laget"]
+  "1e7d5340da745268": "Behöver åtkomst till användning",
+  "9f6fcdf9345deec2": "Tillåt",
+  "e5b72721f81ce828": "Det gick inte att läsa gränserna",
+  "6909e1d29bfd09a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " av ", ["total"], " konton har den här gränsen"],
+        "other": [["count"], " av ", ["total"], " konton har den här gränsen"]
+      }
+    ]
+  ],
+  "ac7a11b346b92d3d": "% använt per konto",
+  "61abe222e99c17c0": "% kvar per konto",
+  "3a62826e09abb20d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " konto behöver åtkomst till användning"],
+        "other": [["count"], " konton behöver åtkomst till användning"]
+      }
+    ]
+  ],
+  "03c5153e7db9cc31": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Det gick inte att läsa ", ["count"], " konto"],
+        "other": ["Det gick inte att läsa ", ["count"], " konton"]
+      }
+    ]
+  ],
+  "37bae809f2a5a446": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " sparad återställning"],
+        "other": [["count"], " sparade återställningar"]
+      }
+    ]
+  ],
+  "a75e89e116de63d8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " av ", ["total"], " konton har nått en gräns"],
+        "other": [["count"], " av ", ["total"], " konton har nått en gräns"]
+      }
+    ]
+  ],
+  "07066556ad1bb4d7": [["label"], ": ", ["status"]],
+  "0d7cecfb8873b6c3": "I fas",
+  "7a02ebd70ebc6e40": "Inget har använts än",
+  "f52b79231a32c197": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Extra användning är begränsad till 0 $ på ", ["count"], " konto."],
+        "other": ["Extra användning är begränsad till 0 $ på ", ["count"], " konton."]
+      }
+    ]
+  ],
+  "ea51325ab04c63b8": "Extra användning är begränsad till 0 $.",
+  "1c4fb17381b71af7": [
+    "Inga Codex-, Claude- eller Grok-konton. Hoppade över: ",
+    ["providers"],
+    "."
+  ],
+  "31b64d7c9c779760": "Inga konton rapporterades.",
+  "4dba4198ec9b3270": ["Tar slut om cirka ", ["duration"]],
+  "a945a6b908426a80": "Gränsen är nådd",
+  "692497aa6f819bb4": "Alla konton har nått sin gräns",
+  "11cadbbf1df3ab9f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Gränsen är nådd på det ", ["count"], " konto som har den"],
+        "other": ["Gränsen är nådd på alla ", ["count"], " konton som har den"]
+      }
+    ]
+  ],
+  "89183a5cf1729741": ["+", ["percent"], " % ", ["day"]],
+  "ed3d33ec5b19a162": ["+", ["percent"], " % om ", ["duration"]],
+  "8c3b343082874d71": "Återställs nu",
+  "6f53b58a051a945b": ["Återställs ", ["day"]],
+  "e5e8ba5c8b18773d": ["Återställs om ", ["duration"]],
+  "0c5ec35d625d4aeb": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " använt"
+  ],
+  "044330f10ce6159c": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " kvar"
+  ]
 }

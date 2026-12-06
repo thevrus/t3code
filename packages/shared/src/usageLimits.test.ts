@@ -6,16 +6,24 @@ import {
   type ServerProvider,
   UsageLimitSourceId,
 } from "@t3tools/contracts";
+import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
   type LimitAccount,
+  type LimitIssueAccount,
   collectProviderUsageLimits,
   sameUsageLimitCommandCoverage,
   withUsageLimitsCommands,
   collectHttpQuotaSources,
   collectLimitAccounts,
+  collectLimitIssues,
   collectLimitPools,
+  collectLimitSourceNotices,
+  httpQuotaPool,
+  isModelScopedWindow,
+  limitRowDetails,
+  summarizeLimitPool,
   elapsedShare,
   exhaustedUsageWindow,
   paceOf,
@@ -24,6 +32,7 @@ import {
   resolveNewThreadModelSelection,
   unshownFailedHubAccounts,
 } from "./usageLimits.ts";
+import { describeLimitRow } from "./usageLimitsCopy.ts";
 
 const now = Date.parse("2026-09-03T12:00:00.000Z");
 
@@ -1045,6 +1054,420 @@ describe("pooled account columns", () => {
       `${secondId}-5h`,
       `${secondId}-weekly`,
     ]);
+  });
+});
+
+describe("provider row summary", () => {
+  const hour = 60 * 60_000;
+  const at = (hours: number) => DateTime.formatIso(DateTime.makeUnsafe(now + hours * hour));
+  type Windows = LimitAccount["limits"]["windows"];
+  const account = (key: string, driver: string, windows: Windows, plan?: string): LimitAccount => ({
+    key,
+    driver: ProviderDriverKind.make(driver),
+    displayName: key,
+    email: undefined,
+    plan,
+    accentColor: undefined,
+    environments: [],
+    sourceLabel: null,
+    redeem: null,
+    limits: { checkedAt: "2026-09-03T11:00:00.000Z", windows },
+  });
+  const session = (usedPercent: number, resetsInHours: number) => ({
+    id: "five_hour",
+    kind: "session" as const,
+    label: "Session",
+    usedPercent,
+    windowDurationMins: 300,
+    resetsAt: at(resetsInHours),
+  });
+  const weekly = (usedPercent: number, resetsInHours: number, id = "seven_day") => ({
+    id,
+    kind: "weekly" as const,
+    label: id === "seven_day" ? "Weekly" : "Weekly · Fable",
+    usedPercent,
+    windowDurationMins: 7 * 24 * 60,
+    resetsAt: at(resetsInHours),
+  });
+  const summarize = (accounts: readonly LimitAccount[]) =>
+    summarizeLimitPool(collectLimitPools(accounts, now)[0]!, now);
+  const shown = (accounts: readonly LimitAccount[]) => {
+    const { headline, alerts } = summarize(accounts);
+    return {
+      headline: headline && [headline.window.id, headline.window.remainingPercent, headline.lead],
+      alerts: alerts.map((line) => [line.window.id, line.lead?.kind]),
+    };
+  };
+
+  it("words the row, its troubled limits and its accounts apart", () => {
+    const pool = collectLimitPools(
+      [
+        account("a", "claudeAgent", [session(100, 2), weekly(100, 80, "seven_day_fable")], "Max"),
+        account("b", "claudeAgent", [session(10, 3), weekly(100, 80, "seven_day_fable")], "Max"),
+      ],
+      now,
+    )[0]!;
+    const needsAccess = {
+      key: "c",
+      driver: pool.driver,
+      displayName: "c",
+      email: undefined,
+      where: "Laptop",
+      state: "needsAccess" as const,
+      message: undefined,
+      external: undefined,
+      access: null,
+    };
+    expect(describeLimitRow(pool, [needsAccess], now, () => null)).toMatchObject({
+      detail: "3 accounts",
+      caption: "Session · +50% in 2h",
+      limitNotes: [
+        "Weekly · Fable: Every account is at its limit",
+        "1 of 2 accounts has reached a limit",
+      ],
+      accountNotes: ["1 account needs usage access"],
+    });
+  });
+
+  it("leads with the tightest limit that blocks every model and flags a spent model limit", () => {
+    expect(
+      shown([
+        account("a", "claudeAgent", [
+          session(20, 3),
+          weekly(48, 80),
+          weekly(100, 80, "seven_day_fable"),
+        ]),
+      ]),
+    ).toEqual({
+      headline: ["seven_day", 52, null],
+      alerts: [["seven_day_fable", "reached"]],
+    });
+  });
+
+  it("leads with the roomiest limit when every limit is scoped to some models", () => {
+    const cursor = (id: string, usedPercent: number) => ({
+      id,
+      kind: "monthly" as const,
+      label: id,
+      usedPercent,
+      resetsAt: at(200),
+    });
+    expect(
+      shown([
+        account("a", "cursor", [
+          cursor("totalPercentUsed", 61),
+          cursor("autoPercentUsed", 22),
+          cursor("apiPercentUsed", 100),
+        ]),
+      ]),
+    ).toEqual({
+      headline: ["autoPercentUsed", 78, null],
+      alerts: [["apiPercentUsed", "reached"]],
+    });
+  });
+
+  it("keeps a limit only some accounts have out of the headline", () => {
+    const credits = {
+      id: "individual",
+      kind: "monthly" as const,
+      label: "Monthly credit limit",
+      usedPercent: 100,
+      resetsAt: at(300),
+    };
+    const codex = (key: string, extra: Windows = []) =>
+      account(
+        key,
+        "codex",
+        [{ ...session(30, 2), id: "primary" }, { ...weekly(20, 120), id: "secondary" }, ...extra],
+        "ChatGPT Plus Subscription",
+      );
+    expect(shown([codex("a"), codex("b", [credits])])).toEqual({
+      headline: ["session", 70, null],
+      alerts: [["monthly", "reached"]],
+    });
+    // A seat's own credit cap applies only past its plan windows.
+    expect(shown([codex("a", [credits])]).headline).toEqual(["session", 70, null]);
+    const lines = summarize([codex("a"), codex("b", [credits]), codex("c", [credits])]).lines;
+    const partial = lines.at(-1);
+    expect(partial).toMatchObject({ partial: true, lead: { kind: "reached" } });
+    expect(partial?.window.members).toHaveLength(2);
+  });
+
+  it("projects a run-out only when spending outpaces the window and beats the refill", () => {
+    // One hour into five hours with half spent: the other half lasts one more hour.
+    expect(shown([account("a", "claudeAgent", [session(50, 4)])]).headline).toEqual([
+      "five_hour",
+      50,
+      { kind: "runsOut", inMs: hour },
+    ]);
+    // Four points ahead of the clock is on pace.
+    expect(summarize([account("a", "claudeAgent", [session(24, 4)])]).headline?.lead).toBeNull();
+    // Three minutes into the session is too early to project from.
+    expect(summarize([account("a", "claudeAgent", [session(6, 4.95)])]).headline?.lead).toBeNull();
+    // A reset a full window or more away leaves no elapsed time to measure a rate.
+    expect
+      .soft(summarize([account("a", "claudeAgent", [session(40, 5)])]).headline?.lead)
+      .toBeNull();
+    expect(summarize([account("a", "claudeAgent", [session(40, 6)])]).headline?.lead).toBeNull();
+    // Ahead of pace, but the window resets before the projected run-out.
+    expect(summarize([account("a", "claudeAgent", [session(90, 0.25)])]).headline?.lead).toBeNull();
+  });
+
+  it("calls a limit on track only once its pace is known to leave quota at the reset", () => {
+    const onTrack = (accounts: readonly LimitAccount[]) =>
+      summarize(accounts).headline?.window.onTrack;
+    expect(onTrack([account("a", "claudeAgent", [session(20, 4)])])).toBe(true);
+    // Slightly ahead of the clock is neither a warning nor a promise.
+    expect(onTrack([account("a", "claudeAgent", [session(24, 4)])])).toBe(false);
+    expect(onTrack([account("a", "claudeAgent", [session(1, 4.95)])])).toBe(false);
+    expect(onTrack([account("a", "claudeAgent", [session(0, 2)])])).toBe(false);
+    // A reset that already passed says nothing about the window that followed it.
+    expect(onTrack([account("a", "claudeAgent", [session(95, -0.1)])])).toBe(false);
+    const { resetsAt: _, ...untimed } = session(20, 4);
+    expect(onTrack([account("a", "claudeAgent", [untimed])])).toBe(false);
+    expect(
+      onTrack([
+        account("a", "claudeAgent", [session(10, 4)], "Max"),
+        account("b", "claudeAgent", [untimed], "Max"),
+      ]),
+    ).toBe(false);
+  });
+
+  it("counts accounts that are out while the pool still has room", () => {
+    const out = account("a", "claudeAgent", [session(100, 2)], "Max");
+    const fresh = account("b", "claudeAgent", [session(10, 2)], "Max");
+    expect(summarize([out, fresh])).toMatchObject({ spentAccounts: 1, headline: { lead: null } });
+    expect(summarize([out, { ...out, key: "c" }])).toMatchObject({
+      spentAccounts: 0,
+      headline: { lead: { kind: "reached" } },
+    });
+    // Each is out of a different limit, so no limit is out on both.
+    const other = (usedPercent: number) => ({
+      ...session(usedPercent, 2),
+      id: "other",
+      label: "Other",
+    });
+    expect(
+      summarize([
+        account("a", "opencode", [session(100, 2), other(10)]),
+        account("b", "opencode", [session(10, 2), other(100)]),
+      ]).spentAccounts,
+    ).toBe(2);
+    // Rounds to 0% left, but the account can still work.
+    expect(
+      summarize([account("a", "claudeAgent", [session(99.6, 0.1)])]).headline?.lead,
+    ).toBeNull();
+  });
+
+  it("flags a roomier limit that will run out before the headline does", () => {
+    expect(shown([account("a", "claudeAgent", [session(60, 1), weekly(50, 140)])])).toEqual({
+      headline: ["five_hour", 40, null],
+      alerts: [["seven_day", "runsOut"]],
+    });
+  });
+
+  it("times a shared pool by its next refill and a lone account by its reset", () => {
+    const pooled = summarize([
+      account("a", "claudeAgent", [session(100, 1)], "Max"),
+      account("b", "claudeAgent", [session(100, 2)], "Max"),
+    ]).headline;
+    expect(pooled).toMatchObject({
+      lead: { kind: "reached" },
+      timing: { kind: "refill", at: now + hour, restoresPercent: 50 },
+    });
+    expect(summarize([account("a", "claudeAgent", [session(100, 1)])]).headline).toMatchObject({
+      lead: { kind: "reached" },
+      timing: { kind: "reset", countdown: { kind: "in", ms: hour } },
+    });
+  });
+
+  it("labels each line and explains Cursor's own windows", () => {
+    const cursorWindow = (id: string) => ({ ...weekly(10, 100, id), kind: "monthly" as const });
+    const { lines } = summarize([
+      account("a", "cursor", [cursorWindow("autoPercentUsed"), cursorWindow("apiPercentUsed")]),
+    ]);
+    expect(lines.map((line) => [line.label, typeof line.description])).toEqual([
+      ["Cursor Models", "string"],
+      ["Other Models", "string"],
+    ]);
+    const [plain] = summarize([account("a", "claudeAgent", [session(10, 4)])]).lines;
+    expect(plain).toMatchObject({ label: "Session", description: undefined });
+  });
+
+  it("knows which windows cap one model rather than the whole plan", () => {
+    const scoped = (driver: string, id: string, others: readonly string[] = []) =>
+      isModelScopedWindow(
+        ProviderDriverKind.make(driver),
+        id,
+        [id, ...others].map((windowId) => ({ id: windowId })),
+      );
+    expect(scoped("claudeAgent", "seven_day_opus")).toBe(true);
+    expect(scoped("claudeAgent", "seven_day")).toBe(false);
+    // Codex credits are the whole plan unless the seat also has plan windows.
+    expect(scoped("codex", "individual")).toBe(false);
+    expect(scoped("codex", "individual", ["primary"])).toBe(true);
+    expect(scoped("codex", "individual", ["secondary"])).toBe(true);
+  });
+
+  it("opens a row only when there is more to show than its one bar", () => {
+    const details = (accounts: readonly LimitAccount[], issues: readonly LimitIssueAccount[]) => {
+      const pool = collectLimitPools(accounts, now)[0]!;
+      return limitRowDetails(pool, summarizeLimitPool(pool, now), issues);
+    };
+    const lone = account("a", "claudeAgent", [session(10, 4)]);
+    expect(details([lone], [])).toMatchObject({ multi: false, expandable: false });
+    expect(details([{ ...lone, email: "a@example.com" }], [])).toMatchObject({ expandable: true });
+    expect(
+      details([account("a", "claudeAgent", [session(10, 4), weekly(10, 100)])], []),
+    ).toMatchObject({ expandable: true });
+    const issue = (key: string, state: LimitIssueAccount["state"]): LimitIssueAccount => ({
+      key,
+      driver: ProviderDriverKind.make("claudeAgent"),
+      displayName: key,
+      email: undefined,
+      where: "",
+      state,
+      message: undefined,
+      external: undefined,
+      access: null,
+    });
+    expect(
+      details([lone], [issue("x", "needsAccess"), issue("y", "failed"), issue("z", "failed")]),
+    ).toMatchObject({ multi: true, needAccess: 1, failed: 2, expandable: true });
+    const usage = { label: "Usage", url: "https://example.com/usage" };
+    const extras = (key: string): LimitAccount => ({
+      ...account(key, "claudeAgent", [session(10, 4)], "Max"),
+      limits: {
+        checkedAt: "2026-09-03T11:00:00.000Z",
+        windows: [session(10, 4)],
+        zeroSpendCap: true,
+        externalUsage: usage,
+        resetCredits: { availableCount: 2 },
+      },
+    });
+    expect(details([extras("a"), extras("b")], [])).toMatchObject({
+      banked: 4,
+      zeroCapAccounts: 2,
+      externalLinks: [usage],
+    });
+    // Credits nobody here can redeem are counted, but are no reason to open the row.
+    const banked = { ...lone, limits: { ...lone.limits, resetCredits: { availableCount: 2 } } };
+    expect(details([banked], [])).toMatchObject({ banked: 2, expandable: false });
+  });
+});
+
+describe("limit issues", () => {
+  const checkedAt = "2026-09-03T11:00:00.000Z";
+  const limits = (overrides: Partial<NonNullable<ServerProvider["usageLimits"]>>) => ({
+    checkedAt,
+    windows: [],
+    ...overrides,
+  });
+  const environment = EnvironmentId.make("env-a");
+  const source = (overrides: object) => ({
+    id: UsageLimitSourceId.make("hub"),
+    kind: "cliproxy" as const,
+    label: "hub",
+    checkedAt,
+    accounts: [],
+    ...overrides,
+  });
+
+  it("names each account without bars by its state and leaves accounts with nothing to say out", () => {
+    const named = (id: string, usageLimits: NonNullable<ServerProvider["usageLimits"]>) =>
+      provider({ instanceId: ProviderInstanceId.make(id), usageLimits });
+    const issues = collectLimitIssues(
+      new Map([
+        [
+          environment,
+          {
+            entry: { target: { label: "Laptop" } },
+            serverConfig: {
+              providers: [
+                named("ok", limits({ windows: [window] })),
+                named("ask", limits({ needsUsageAccess: true })),
+                named("down", limits({ unavailable: { reason: "probeFailed" } })),
+                named("api-key", limits({ unavailable: { reason: "unsupported" } })),
+                named(
+                  "team",
+                  limits({
+                    unavailable: { reason: "unsupported" },
+                    externalUsage: { label: "ChatGPT usage", url: "https://chatgpt.com" },
+                  }),
+                ),
+                named("bare", limits({})),
+              ],
+            },
+          },
+        ],
+      ]),
+    );
+    expect(issues.map((issue) => [issue.key, issue.state])).toEqual([
+      ["env-a:ask", "needsAccess"],
+      ["env-a:down", "failed"],
+      ["env-a:team", "external"],
+      ["env-a:bare", "empty"],
+    ]);
+    expect(issues[0]?.access).toEqual({ environmentId: environment, instanceId: "ask" });
+  });
+
+  it("gives a hub a row only when it errors or has no readable accounts", () => {
+    const hubAccount = {
+      id: "a.json",
+      driver: ProviderDriverKind.make("codex"),
+      usageLimits: limits({ windows: [window] }),
+    };
+    const notices = collectLimitSourceNotices(
+      new Map([
+        [
+          environment,
+          {
+            entry: { target: { label: "Laptop" } },
+            serverConfig: {
+              providers: [],
+              usageLimitSources: [
+                source({ accounts: [hubAccount] }),
+                source({ id: UsageLimitSourceId.make("down"), error: "Connection refused." }),
+                source({ id: UsageLimitSourceId.make("other"), unreadProviders: ["Gemini"] }),
+                source({ id: UsageLimitSourceId.make("none") }),
+              ],
+            },
+          },
+        ],
+      ]),
+    );
+    expect(notices.map((notice) => [notice.key, notice.state])).toEqual([
+      ["env-a:down", "error"],
+      ["env-a:other", "skipped"],
+      ["env-a:none", "empty"],
+    ]);
+  });
+
+  it("pools an HTTP quota source's accounts into one row", () => {
+    const quota = (id: string, usedPercent: number) => ({
+      id,
+      label: id,
+      windows: [{ id: "daily", kind: "other" as const, label: "Daily", usedPercent }],
+    });
+    const [httpSource] = collectHttpQuotaSources(
+      new Map([
+        [
+          environment,
+          {
+            entry: { target: { label: "Laptop" } },
+            serverConfig: {
+              providers: [],
+              usageLimitSources: [
+                source({ kind: "http", quotaAccounts: [quota("eu", 30), quota("us", 70)] }),
+              ],
+            },
+          },
+        ],
+      ]),
+    );
+    const { headline } = summarizeLimitPool(httpQuotaPool(httpSource!, now), now);
+    expect(headline?.window).toMatchObject({ id: "daily", remainingPercent: 50 });
+    expect(headline?.window.members).toHaveLength(2);
   });
 });
 

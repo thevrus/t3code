@@ -559,6 +559,7 @@ export function UsagePage() {
                 selectedEnvironmentIds={selectedEnvironmentIds}
                 hiddenProviders={hiddenProviders}
                 now={limitsNow}
+                onRetry={refreshWindow}
               />
             ) : shown === null ? (
               <UsageSkeleton />

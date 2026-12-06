@@ -10,11 +10,16 @@ import type { M } from "gt-i18n";
 import {
   collectExternalUsageLinks as collectExternalUsageLinksWith,
   cursorUsageWindowDetails as cursorUsageWindowDetailsBase,
+  type LimitIssueAccount,
+  type LimitLine,
   type LimitPool,
   type LimitPresentations,
+  limitLineWarns,
+  limitRowDetails,
   providersWithLimits,
   type ResetCreditChoice,
   resetCountdown,
+  summarizeLimitPool as summarizeLimitPoolWith,
   unshownFailedHubAccounts,
 } from "./usageLimits.ts";
 
@@ -137,9 +142,227 @@ export function formatDuration(ms: number, resolve: M = mFallback): string {
   const days = Math.floor(remaining / DAY);
   const hours = Math.floor((remaining % DAY) / HOUR);
   const minutes = Math.floor((remaining % HOUR) / MINUTE);
-  if (days > 0) return resolve(msg`${{ days }}d ${{ hours }}h`);
-  if (hours > 0) return resolve(msg`${{ hours }}h ${{ minutes }}m`);
+  if (days > 0) return resolve(hours > 0 ? msg`${{ days }}d ${{ hours }}h` : msg`${{ days }}d`);
+  if (hours > 0) {
+    return resolve(minutes > 0 ? msg`${{ hours }}h ${{ minutes }}m` : msg`${{ hours }}h`);
+  }
   return resolve(msg`${{ minutes }}m`);
+}
+
+/**
+ * A projection is a guess, so it reads in one unit.
+ * @public
+ */
+export function formatRoughDuration(ms: number, resolve: M = mFallback): string {
+  const minutes = Math.max(1, Math.round(ms / MINUTE));
+  if (minutes < 60) return resolve(msg`${{ minutes }}m`);
+  const hours = Math.round(ms / HOUR);
+  if (hours < 24) return resolve(msg`${{ hours }}h`);
+  return resolve(msg`${{ days: Math.round(ms / DAY) }}d`);
+}
+
+/**
+ * What needs attention about a limit, if anything.
+ * @public
+ */
+export function limitLeadText(line: LimitLine, resolve: M = mFallback): string | null {
+  if (line.lead === null) return null;
+  if (line.lead.kind === "runsOut") {
+    const duration = formatRoughDuration(line.lead.inMs, resolve);
+    return resolve(msg`Runs out in about ${{ duration }}`);
+  }
+  const count = line.window.members.length;
+  if (count === 1) return resolve(msg("Limit reached"));
+  if (!line.partial) return resolve(msg("Every account is at its limit"));
+  return resolve(
+    msg`${plural(
+      { count },
+      {
+        one: part`Limit reached on the ${{ count }} account that has it`,
+        other: part`Limit reached on all ${{ count }} accounts that have it`,
+      },
+    )}`,
+  );
+}
+
+/**
+ * Counts down to a reset within a day and names the day of a later one. `upcomingDay` formats a
+ * time in the client's clock and locale, or returns null when it is less than a day away.
+ * @public
+ */
+export function limitTimingText(
+  timing: LimitLine["timing"],
+  now: number,
+  upcomingDay: (at: number) => string | null,
+  resolve: M = mFallback,
+): string | null {
+  if (timing === null) return null;
+  if (timing.kind === "refill") {
+    const percent = timing.restoresPercent;
+    const day = upcomingDay(timing.at);
+    return resolve(
+      day
+        ? msg`+${{ percent }}% on ${{ day }}`
+        : msg`+${{ percent }}% in ${{ duration: formatDuration(timing.at - now, resolve) }}`,
+    );
+  }
+  if (timing.countdown.kind === "now") return resolve(msg("Resets now"));
+  if (timing.countdown.kind === "momentarily") return resolve(msg("Resets momentarily"));
+  const day = upcomingDay(now + timing.countdown.ms);
+  return resolve(
+    day
+      ? msg`Resets ${{ day }}`
+      : msg`Resets in ${{ duration: formatDuration(timing.countdown.ms, resolve) }}`,
+  );
+}
+
+/**
+ * Which accounts have a limit that only some of them report.
+ * @public
+ */
+export function limitCoverageText(
+  line: LimitLine,
+  pool: LimitPool,
+  resolve: M = mFallback,
+): string | null {
+  if (!line.partial) return null;
+  const count = line.window.members.length;
+  const total = pool.accounts.length;
+  return resolve(
+    msg`${plural(
+      { count },
+      {
+        one: part`${{ count }} of ${{ total }} accounts has this limit`,
+        other: part`${{ count }} of ${{ total }} accounts have this limit`,
+      },
+    )}`,
+  );
+}
+
+/**
+ * Everything a provider's row says, or null when no limit can lead it.
+ * @public
+ */
+export function describeLimitRow(
+  pool: LimitPool,
+  issues: readonly LimitIssueAccount[],
+  now: number,
+  upcomingDay: (at: number) => string | null,
+  resolve: M = mFallback,
+) {
+  const summary = summarizeLimitPoolWith(pool, now, (id, source) =>
+    cursorUsageWindowDetails(id, source, resolve),
+  );
+  const { lines, headline, alerts, spentAccounts } = summary;
+  if (!headline) return null;
+  const { multi, needAccess, failed, banked, zeroCapAccounts, externalLinks, expandable } =
+    limitRowDetails(pool, summary, issues);
+  const only = multi ? null : (pool.accounts[0] ?? null);
+  const count = pool.accounts.length + issues.length;
+  const lead = limitLeadText(headline, resolve);
+  const onTrack = headline.window.onTrack && alerts.length === 0 && spentAccounts === 0;
+  const untouched = !lead && headline.window.remainingPercent === 100;
+
+  const limitNotes = alerts.map((alert) =>
+    resolve(msg`${{ label: alert.label }}: ${{ status: limitLeadText(alert, resolve) }}`),
+  );
+  if (spentAccounts) {
+    limitNotes.push(
+      resolve(
+        msg`${plural(
+          { count: spentAccounts },
+          {
+            one: part`${{ count: spentAccounts }} of ${{ total: pool.accounts.length }} accounts has reached a limit`,
+            other: part`${{ count: spentAccounts }} of ${{ total: pool.accounts.length }} accounts have reached a limit`,
+          },
+        )}`,
+      ),
+    );
+  }
+  const accountNotes: string[] = [];
+  if (needAccess) {
+    accountNotes.push(
+      resolve(
+        msg`${plural(
+          { count: needAccess },
+          {
+            one: part`${{ count: needAccess }} account needs usage access`,
+            other: part`${{ count: needAccess }} accounts need usage access`,
+          },
+        )}`,
+      ),
+    );
+  }
+  if (failed) {
+    accountNotes.push(
+      resolve(
+        msg`${plural(
+          { count: failed },
+          {
+            one: part`Couldn't read ${{ count: failed }} account`,
+            other: part`Couldn't read ${{ count: failed }} accounts`,
+          },
+        )}`,
+      ),
+    );
+  }
+  if (banked && limitNotes.length === 0 && accountNotes.length === 0) {
+    accountNotes.push(
+      resolve(
+        msg`${plural(
+          { count: banked },
+          {
+            one: part`${{ count: banked }} reset banked`,
+            other: part`${{ count: banked }} resets banked`,
+          },
+        )}`,
+      ),
+    );
+  }
+  return {
+    lines,
+    headline,
+    multi,
+    only,
+    externalLinks,
+    expandable,
+    warn: limitLineWarns(headline),
+    /** The plan of a lone account, or how many accounts there are. */
+    detail: only
+      ? (only.plan ?? null)
+      : resolve(
+          msg`${plural(
+            { count },
+            { one: part`${{ count }} account`, other: part`${{ count }} accounts` },
+          )}`,
+        ),
+    caption: [
+      lines.length > 1 || multi ? headline.label : null,
+      lead ?? (onTrack ? resolve(msg("On track")) : null),
+      limitTimingText(headline.timing, now, upcomingDay, resolve) ??
+        (untouched ? resolve(msg("Nothing used yet")) : null),
+    ]
+      .filter(Boolean)
+      .join(" · "),
+    /** Limits in trouble beside the headline. Two limits can share a label. */
+    limitNotes: [...new Set(limitNotes)],
+    accountNotes,
+    zeroCapNote: !zeroCapAccounts
+      ? null
+      : multi
+        ? resolve(
+            msg`${plural(
+              { count: zeroCapAccounts },
+              {
+                one: part`Extra usage is capped at $0 on ${{ count: zeroCapAccounts }} account.`,
+                other: part`Extra usage is capped at $0 on ${{ count: zeroCapAccounts }} accounts.`,
+              },
+            )}`,
+          )
+        : resolve(msg("Extra usage is capped at $0.")),
+    /** The row already says everything a lone plain limit would repeat. */
+    showLines: lines.length > 1 || headline.partial || headline.description !== undefined,
+  };
 }
 
 /** @public */

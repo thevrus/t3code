@@ -22059,41 +22059,8 @@
   "59e6cdf357f52c19": "La ligne indique où en serait une consommation régulière.",
   "82f94ffdb2c10992": "Utiliser un crédit de réinitialisation ?",
   "2ddc8e12899a5f25": "Utiliser le crédit",
-  "41f3328940bf1211": ["Compte ", ["initials"]],
-  "21fbd82ecb2862c7": "Forfait",
-  "542b6cc324265cb6": "Via",
-  "b542cf2e60ab1a0a": "Restant",
-  "d842db45f35ec58e": "Réinitialisation",
-  "e686e0ac1986b577": "Rythme régulier",
-  "9915572f1f5d2fac": [["timeLeft"], " % restant à ce stade"],
-  "1c882890d60a10ff": "Restaure",
-  "978ddc74c8ebe025": ["+", ["percent"], " % du quota"],
-  "1d276746d73a51bd": "Utilisation du crédit de réinitialisation…",
-  "06ec0d8964fa64d8": [["name"], " : ", ["remaining"], " % restant"],
-  "a8a79aa2f38c0d46": "Segment",
   "6bbf019322d4310a": "Plafond de 0 $",
   "809a44f7d19a7a67": "Gérer l’utilisation",
-  "a00e74aaa421c524": "restant",
-  "79dc57b3b1a40f91": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "dans ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "8bd6f07136317c8f": "Aucun fournisseur des environnements sélectionnés ne signale de limites d’abonnement.",
   "2bebb2c9c65ced7b": "T3 Code ne peut pas afficher les limites des connexions ChatGPT. Consultez votre utilisation dans ChatGPT ou utilisez une connexion par abonnement Codex CLI pour voir les limites ici.",
   "d57eef71f53204b9": "Coût",
@@ -23287,7 +23254,6 @@
   "c3a48b9bbe9004ae": "Afficher la consommation",
   "3c6389b97a0c96f7": "Remplir les barres de limites de 0 % à 100 % utilisés au lieu de vider le quota restant.",
   "c63e9a5eafa16acb": "utilisation limites barres sens utilisé restant quota pourcentage",
-  "8df7cab528d61531": "utilisés",
   "e0baa87d79ec7ed5": [["label"], " : ", ["used"], " % utilisé, ", ["resetsIn"]],
   "ce5c14971ba74aae": [["label"], " : ", ["used"], " % utilisé"],
   "cdf3d054142d3cdc": [
@@ -23308,9 +23274,123 @@
     " % de la fenêtre restant"
   ],
   "1ce8ed8a85af072d": [["used"], " % utilisé · ", ["timeLeft"], " % de la fenêtre restant"],
-  "aaece382549a115a": [["name"], " : ", ["used"], " % utilisé"],
   "ca834f7ebabb9f37": [["label"], " : ", ["used"], " % utilisé sur ", ["accounts"], " comptes"],
   "39b83a62239554fc": "Réinitialiser le sens des barres de limite d’utilisation à la valeur par défaut",
-  "1d28859f957f9a4b": "Utilisé",
-  "4817dcff4ca87b3a": [["elapsed"], " % utilisé à ce stade"]
+  "1e7d5340da745268": "Accès à l'utilisation requis",
+  "9f6fcdf9345deec2": "Autoriser",
+  "e5b72721f81ce828": "Impossible de lire les limites",
+  "6909e1d29bfd09a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " compte sur ", ["total"], " a cette limite"],
+        "other": [["count"], " comptes sur ", ["total"], " ont cette limite"]
+      }
+    ]
+  ],
+  "ac7a11b346b92d3d": "% utilisé par compte",
+  "61abe222e99c17c0": "% restant par compte",
+  "3a62826e09abb20d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " compte a besoin de l'accès à l'utilisation"],
+        "other": [["count"], " comptes ont besoin de l'accès à l'utilisation"]
+      }
+    ]
+  ],
+  "03c5153e7db9cc31": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Impossible de lire ", ["count"], " compte"],
+        "other": ["Impossible de lire ", ["count"], " comptes"]
+      }
+    ]
+  ],
+  "37bae809f2a5a446": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " réinitialisation en réserve"],
+        "other": [["count"], " réinitialisations en réserve"]
+      }
+    ]
+  ],
+  "a75e89e116de63d8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " compte sur ", ["total"], " a atteint une limite"],
+        "other": [["count"], " comptes sur ", ["total"], " ont atteint une limite"]
+      }
+    ]
+  ],
+  "07066556ad1bb4d7": [["label"], " : ", ["status"]],
+  "0d7cecfb8873b6c3": "Dans les temps",
+  "7a02ebd70ebc6e40": "Rien d'utilisé pour l'instant",
+  "f52b79231a32c197": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["L'utilisation supplémentaire est plafonnée à 0 $ sur ", ["count"], " compte."],
+        "other": ["L'utilisation supplémentaire est plafonnée à 0 $ sur ", ["count"], " comptes."]
+      }
+    ]
+  ],
+  "ea51325ab04c63b8": "L'utilisation supplémentaire est plafonnée à 0 $.",
+  "1c4fb17381b71af7": ["Aucun compte Codex, Claude ou Grok. Ignorés : ", ["providers"], "."],
+  "31b64d7c9c779760": "Aucun compte signalé.",
+  "4dba4198ec9b3270": ["Épuisé dans environ ", ["duration"]],
+  "a945a6b908426a80": "Limite atteinte",
+  "692497aa6f819bb4": "Tous les comptes ont atteint leur limite",
+  "11cadbbf1df3ab9f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Limite atteinte sur le ", ["count"], " compte qui l'a"],
+        "other": ["Limite atteinte sur les ", ["count"], " comptes qui l'ont"]
+      }
+    ]
+  ],
+  "89183a5cf1729741": ["+", ["percent"], " % ", ["day"]],
+  "ed3d33ec5b19a162": ["+", ["percent"], " % dans ", ["duration"]],
+  "8c3b343082874d71": "Réinitialisation maintenant",
+  "6f53b58a051a945b": ["Réinitialisation : ", ["day"]],
+  "e5e8ba5c8b18773d": ["Réinitialisation dans ", ["duration"]],
+  "0c5ec35d625d4aeb": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " utilisé"
+  ],
+  "044330f10ce6159c": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " restant"
+  ]
 }

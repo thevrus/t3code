@@ -10318,7 +10318,6 @@
   "816a5b426cba009e": "Arquivados",
   "16da8b4d8924a6a2": "Chat",
   "e16a5f04ad34bea6": "Editar tarefa agendada",
-  "fc4d22d805be5987": "Conta",
   "62a91d7d9601d676": "Componentes de interface",
   "2fbd421139ce3c29": "Voltar",
   "515074fe681f38bb": "Voltar ao início",
@@ -13088,90 +13087,8 @@
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Permitir",
   "25c7d7571a5d3ccf": "Não permitir",
-  "ab1e5c251a7e98be": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["remaining"],
-    "% restante"
-  ],
-  "10dd7f02db88e9bd": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["remaining"],
-    "% restante, ",
-    ["timeLeft"],
-    "% da janela restante"
-  ],
-  "94cdb67e3a37baf6": "Mostrar detalhes da conta",
-  "4dc2eff55b627972": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["remaining"],
-    "% restante, ",
-    ["resetsIn"],
-    ", ",
-    [
-      "credits",
-      "plural",
-      {
-        "one": [["credits"], " crédito de redefinição guardado"],
-        "other": [["credits"], " créditos de redefinição guardados"]
-      }
-    ]
-  ],
-  "b25a746a5575150c": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["remaining"],
-    "% restante, ",
-    ["resetsIn"]
-  ],
-  "c305b8ae86a6c84e": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["remaining"],
-    "% restante, ",
-    [
-      "credits",
-      "plural",
-      {
-        "one": [["credits"], " crédito de redefinição guardado"],
-        "other": [["credits"], " créditos de redefinição guardados"]
-      }
-    ]
-  ],
   "d0fa717d49d42313": "Ocultar e-mail da conta",
   "9028c87074e02483": "Mostrar e-mail da conta",
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "restante"
-  ],
   "ef6f24ec951d5f6b": [
     {
       "i": 1,
@@ -13179,7 +13096,6 @@
     },
     " não conseguiu atualizar os limites. Mostrando os últimos valores conhecidos."
   ],
-  "726ece0c7139ce8a": "Esta conta não está mais informando limites nos ambientes selecionados.",
   "3ef5c308620f2dd2": [
     {
       "i": 1,
@@ -13187,31 +13103,6 @@
     },
     "% restante"
   ],
-  "1d5449700a1a967e": [
-    "Redefine",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "d0c561575b60fb4c": [
-    "Ritmo uniforme: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "% restante até agora"
-  ],
-  "f0dc6d49a7bbbd01": [
-    "Restaura ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "% do total"
-  ],
-  "427c46cf712e8cb6": "Créditos de redefinição",
   "79846f578813afa9": "Ocultar rótulo da conta",
   "405bf172f0f71621": "Mostrar rótulo da conta",
   "fd121a8a212b5242": "Esta conexão não pode gerenciar contas de provedores.",
@@ -13987,85 +13878,12 @@
   "20102b1884591f73": "Nenhum agente ainda",
   "c3a48b9bbe9004ae": "Mostrar uso consumido",
   "9fb5b0ab2b41bf4d": "Preencher as barras de limite de 0% a 100% usado em vez de esvaziar a cota restante.",
-  "5b846858b8f65524": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "usado"
-  ],
   "e888395725d21116": [
     {
       "i": 1,
       "v": "v"
     },
     "% usado"
-  ],
-  "38d68ba0b865e92e": ["Segmento ", ["index"], ", ", ["account"], ", ", ["used"], "% usado"],
-  "97ae0f5d60afd341": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["used"],
-    "% usado, ",
-    ["timeLeft"],
-    "% da janela restante"
-  ],
-  "9bf9b364249a5911": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["used"],
-    "% usado, ",
-    ["resetsIn"],
-    ", ",
-    [
-      "credits",
-      "plural",
-      {
-        "one": [["credits"], " crédito de redefinição guardado"],
-        "other": [["credits"], " créditos de redefinição guardados"]
-      }
-    ]
-  ],
-  "de9f2cc636afcbcc": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["used"],
-    "% usado, ",
-    ["resetsIn"]
-  ],
-  "e5335fa1b7001d1d": [
-    "Segmento ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", ",
-    ["used"],
-    "% usado, ",
-    [
-      "credits",
-      "plural",
-      {
-        "one": [["credits"], " crédito de redefinição guardado"],
-        "other": [["credits"], " créditos de redefinição guardados"]
-      }
-    ]
   ],
   "1eeeba74738311e6": "mostrar uso consumido",
   "772245fdd12318ab": "barras de uso",
@@ -14077,12 +13895,133 @@
   "0f31682a17c49180": [["used"], "% usado"],
   "c7f781342da64658": ["Ritmo constante: ", ["elapsed"], "% usado até agora"],
   "7a394a97cf7b831e": "usado",
-  "e38451cf750023a4": [
-    "Ritmo uniforme: ",
+  "4dba4198ec9b3270": ["Acaba em cerca de ", ["duration"]],
+  "a945a6b908426a80": "Limite atingido",
+  "692497aa6f819bb4": "Todas as contas atingiram o limite",
+  "11cadbbf1df3ab9f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Limite atingido na ", ["count"], " conta que o tem"],
+        "other": ["Limite atingido em todas as ", ["count"], " contas que o têm"]
+      }
+    ]
+  ],
+  "89183a5cf1729741": ["+", ["percent"], "% · ", ["day"]],
+  "ed3d33ec5b19a162": ["+", ["percent"], "% em ", ["duration"]],
+  "8c3b343082874d71": "Redefine agora",
+  "6f53b58a051a945b": ["Redefine: ", ["day"]],
+  "e5e8ba5c8b18773d": ["Redefine em ", ["duration"]],
+  "6909e1d29bfd09a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " de ", ["total"], " contas tem este limite"],
+        "other": [["count"], " de ", ["total"], " contas têm este limite"]
+      }
+    ]
+  ],
+  "07066556ad1bb4d7": [["label"], ": ", ["status"]],
+  "a75e89e116de63d8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " de ", ["total"], " contas atingiu um limite"],
+        "other": [["count"], " de ", ["total"], " contas atingiram um limite"]
+      }
+    ]
+  ],
+  "3a62826e09abb20d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conta precisa de acesso ao uso"],
+        "other": [["count"], " contas precisam de acesso ao uso"]
+      }
+    ]
+  ],
+  "03c5153e7db9cc31": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Não foi possível ler ", ["count"], " conta"],
+        "other": ["Não foi possível ler ", ["count"], " contas"]
+      }
+    ]
+  ],
+  "37bae809f2a5a446": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " redefinição acumulada"],
+        "other": [["count"], " redefinições acumuladas"]
+      }
+    ]
+  ],
+  "07937f191225f79b": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " conta"],
+        "other": [["count"], " contas"]
+      }
+    ]
+  ],
+  "0d7cecfb8873b6c3": "No ritmo certo",
+  "7a02ebd70ebc6e40": "Nada usado ainda",
+  "f52b79231a32c197": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["O uso extra está limitado a US$ 0 em ", ["count"], " conta."],
+        "other": ["O uso extra está limitado a US$ 0 em ", ["count"], " contas."]
+      }
+    ]
+  ],
+  "ea51325ab04c63b8": "O uso extra está limitado a US$ 0.",
+  "9f6fcdf9345deec2": "Permitir",
+  "1e7d5340da745268": "Precisa de acesso ao uso",
+  "e5b72721f81ce828": "Não foi possível ler os limites",
+  "6bbf019322d4310a": "Limite de $0",
+  "ac7a11b346b92d3d": "% usado por conta",
+  "61abe222e99c17c0": "% restante por conta",
+  "1c4fb17381b71af7": ["Nenhuma conta do Codex, Claude ou Grok. Ignorado: ", ["providers"], "."],
+  "31b64d7c9c779760": "Nenhuma conta informada.",
+  "0c5ec35d625d4aeb": [
     {
+      "t": "Text",
       "i": 1,
-      "v": "v"
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
     },
-    "% usado até agora"
-  ]
+    " usado"
+  ],
+  "044330f10ce6159c": [
+    {
+      "t": "Text",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " restante"
+  ],
+  "2bebb2c9c65ced7b": "O T3 Code não consegue mostrar os limites das conexões do ChatGPT. Veja seu uso no ChatGPT ou use um login de assinatura do Codex CLI para ver os limites aqui."
 }

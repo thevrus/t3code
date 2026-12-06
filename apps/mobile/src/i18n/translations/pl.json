@@ -11096,7 +11096,6 @@
   "816a5b426cba009e": "Archiwum",
   "16da8b4d8924a6a2": "Czat",
   "e16a5f04ad34bea6": "Edytuj zaplanowane zadanie",
-  "fc4d22d805be5987": "Konto",
   "62a91d7d9601d676": "Komponenty UI",
   "2fbd421139ce3c29": "Wróć",
   "515074fe681f38bb": "Wróć na stronę główną",
@@ -14148,94 +14147,8 @@
   "20b2af0ee024aed5": [["environment"], " · ", ["detail"]],
   "a4620bf76d66be52": "Zezwól",
   "25c7d7571a5d3ccf": "Nie zezwalaj",
-  "ab1e5c251a7e98be": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", pozostało ",
-    ["remaining"],
-    "%"
-  ],
-  "10dd7f02db88e9bd": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", pozostało ",
-    ["remaining"],
-    "%, pozostało ",
-    ["timeLeft"],
-    "% okna"
-  ],
-  "94cdb67e3a37baf6": "Pokaż szczegóły konta",
-  "4dc2eff55b627972": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", pozostało ",
-    ["remaining"],
-    "%, ",
-    ["resetsIn"],
-    ", ",
-    [
-      "credits",
-      "plural",
-      {
-        "few": ["zgromadzono ", ["credits"], " kredyty resetu"],
-        "many": ["zgromadzono ", ["credits"], " kredytów resetu"],
-        "one": ["zgromadzono ", ["credits"], " kredyt resetu"],
-        "other": ["zgromadzono ", ["credits"], " kredytów resetu"]
-      }
-    ]
-  ],
-  "b25a746a5575150c": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", pozostało ",
-    ["remaining"],
-    "%, ",
-    ["resetsIn"]
-  ],
-  "c305b8ae86a6c84e": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", pozostało ",
-    ["remaining"],
-    "%, ",
-    [
-      "credits",
-      "plural",
-      {
-        "few": ["zgromadzono ", ["credits"], " kredyty resetu"],
-        "many": ["zgromadzono ", ["credits"], " kredytów resetu"],
-        "one": ["zgromadzono ", ["credits"], " kredyt resetu"],
-        "other": ["zgromadzono ", ["credits"], " kredytów resetu"]
-      }
-    ]
-  ],
   "d0fa717d49d42313": "Ukryj adres e-mail konta",
   "9028c87074e02483": "Odkryj adres e-mail konta",
-  "15e5138588b1ae1d": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "pozostało"
-  ],
   "ef6f24ec951d5f6b": [
     {
       "i": 1,
@@ -14243,7 +14156,6 @@
     },
     " nie udało się odświeżyć limitów. Wyświetlam ostatnie znane wartości."
   ],
-  "726ece0c7139ce8a": "To konto nie zgłasza już limitów w wybranych środowiskach.",
   "3ef5c308620f2dd2": [
     {
       "i": 1,
@@ -14251,31 +14163,6 @@
     },
     "% pozostało"
   ],
-  "1d5449700a1a967e": [
-    "Resetuje",
-    " ",
-    {
-      "i": 1,
-      "v": "v"
-    }
-  ],
-  "d0c561575b60fb4c": [
-    "Równe tempo: ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "% pozostało do tej pory"
-  ],
-  "f0dc6d49a7bbbd01": [
-    "Przywraca ",
-    {
-      "i": 1,
-      "v": "v"
-    },
-    "% puli"
-  ],
-  "427c46cf712e8cb6": "Kredyty resetu",
   "79846f578813afa9": "Ukryj etykietę konta",
   "405bf172f0f71621": "Odkryj etykietę konta",
   "fd121a8a212b5242": "To połączenie nie może zarządzać kontami dostawców.",
@@ -15086,89 +14973,12 @@
   "20102b1884591f73": "Brak agentów",
   "c3a48b9bbe9004ae": "Pokaż wykorzystane limity",
   "9fb5b0ab2b41bf4d": "Wypełniaj paski limitów od 0% do 100% wykorzystania zamiast zmniejszać pozostały limit.",
-  "5b846858b8f65524": [
-    {
-      "t": "Text",
-      "i": 1,
-      "c": [
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "wykorzystano"
-  ],
   "e888395725d21116": [
     {
       "i": 1,
       "v": "v"
     },
     "% wykorzystano"
-  ],
-  "38d68ba0b865e92e": ["Segment ", ["index"], ", ", ["account"], ", wykorzystano ", ["used"], "%"],
-  "97ae0f5d60afd341": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", wykorzystano ",
-    ["used"],
-    "%, pozostało ",
-    ["timeLeft"],
-    "% okna"
-  ],
-  "9bf9b364249a5911": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", wykorzystano ",
-    ["used"],
-    "%, ",
-    ["resetsIn"],
-    ", ",
-    [
-      "credits",
-      "plural",
-      {
-        "few": ["zgromadzono ", ["credits"], " kredyty resetu"],
-        "many": ["zgromadzono ", ["credits"], " kredytów resetu"],
-        "one": ["zgromadzono ", ["credits"], " kredyt resetu"],
-        "other": ["zgromadzono ", ["credits"], " kredytów resetu"]
-      }
-    ]
-  ],
-  "de9f2cc636afcbcc": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", wykorzystano ",
-    ["used"],
-    "%, ",
-    ["resetsIn"]
-  ],
-  "e5335fa1b7001d1d": [
-    "Segment ",
-    ["index"],
-    ", ",
-    ["account"],
-    ", wykorzystano ",
-    ["used"],
-    "%, ",
-    [
-      "credits",
-      "plural",
-      {
-        "few": ["zgromadzono ", ["credits"], " kredyty resetu"],
-        "many": ["zgromadzono ", ["credits"], " kredytów resetu"],
-        "one": ["zgromadzono ", ["credits"], " kredyt resetu"],
-        "other": ["zgromadzono ", ["credits"], " kredytów resetu"]
-      }
-    ]
   ],
   "1eeeba74738311e6": "pokaż wykorzystane limity",
   "772245fdd12318ab": "paski użycia",
@@ -15180,12 +14990,149 @@
   "0f31682a17c49180": ["wykorzystano ", ["used"], "%"],
   "c7f781342da64658": ["Równe tempo: do tej pory wykorzystano ", ["elapsed"], "%"],
   "7a394a97cf7b831e": "wykorzystano",
-  "e38451cf750023a4": [
-    "Równe tempo: ",
+  "4dba4198ec9b3270": ["Wyczerpie się za około ", ["duration"]],
+  "a945a6b908426a80": "Limit osiągnięty",
+  "692497aa6f819bb4": "Każde konto osiągnęło swój limit",
+  "11cadbbf1df3ab9f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Limit osiągnięty na ", ["count"], " koncie, które go ma"],
+        "few": ["Limit osiągnięty na wszystkich ", ["count"], " kontach, które go mają"],
+        "many": ["Limit osiągnięty na wszystkich ", ["count"], " kontach, które go mają"],
+        "other": ["Limit osiągnięty na wszystkich ", ["count"], " konta, które go mają"]
+      }
+    ]
+  ],
+  "89183a5cf1729741": ["+", ["percent"], "% · ", ["day"]],
+  "ed3d33ec5b19a162": ["+", ["percent"], "% za ", ["duration"]],
+  "8c3b343082874d71": "Reset teraz",
+  "6f53b58a051a945b": ["Reset: ", ["day"]],
+  "e5e8ba5c8b18773d": ["Reset za ", ["duration"]],
+  "6909e1d29bfd09a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " z ", ["total"], " kont ma ten limit"],
+        "few": [["count"], " z ", ["total"], " kont mają ten limit"],
+        "many": [["count"], " z ", ["total"], " kont ma ten limit"],
+        "other": [["count"], " z ", ["total"], " kont ma ten limit"]
+      }
+    ]
+  ],
+  "07066556ad1bb4d7": [["label"], ": ", ["status"]],
+  "a75e89e116de63d8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " z ", ["total"], " kont osiągnęło limit"],
+        "few": [["count"], " z ", ["total"], " kont osiągnęły limit"],
+        "many": [["count"], " z ", ["total"], " kont osiągnęło limit"],
+        "other": [["count"], " z ", ["total"], " kont osiągnęło limit"]
+      }
+    ]
+  ],
+  "3a62826e09abb20d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " konto wymaga dostępu do użycia"],
+        "few": [["count"], " konta wymagają dostępu do użycia"],
+        "many": [["count"], " kont wymaga dostępu do użycia"],
+        "other": [["count"], " konta wymaga dostępu do użycia"]
+      }
+    ]
+  ],
+  "03c5153e7db9cc31": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Nie udało się odczytać ", ["count"], " konta"],
+        "few": ["Nie udało się odczytać ", ["count"], " kont"],
+        "many": ["Nie udało się odczytać ", ["count"], " kont"],
+        "other": ["Nie udało się odczytać ", ["count"], " konta"]
+      }
+    ]
+  ],
+  "37bae809f2a5a446": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " zapisany reset"],
+        "few": [["count"], " zapisane resety"],
+        "many": [["count"], " zapisanych resetów"],
+        "other": [["count"], " zapisanego resetu"]
+      }
+    ]
+  ],
+  "07937f191225f79b": [
+    [
+      "count",
+      "plural",
+      {
+        "few": [["count"], " konta"],
+        "many": [["count"], " kont"],
+        "one": [["count"], " konto"],
+        "other": [["count"], " kont"]
+      }
+    ]
+  ],
+  "0d7cecfb8873b6c3": "W normie",
+  "7a02ebd70ebc6e40": "Nic jeszcze nie wykorzystano",
+  "f52b79231a32c197": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " koncie."],
+        "few": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " kontach."],
+        "many": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " kontach."],
+        "other": ["Dodatkowe użycie jest ograniczone do 0 $ na ", ["count"], " konta."]
+      }
+    ]
+  ],
+  "ea51325ab04c63b8": "Dodatkowe użycie jest ograniczone do 0 $.",
+  "9f6fcdf9345deec2": "Zezwól",
+  "1e7d5340da745268": "Wymaga dostępu do użycia",
+  "e5b72721f81ce828": "Nie udało się odczytać limitów",
+  "6bbf019322d4310a": "Limit $0",
+  "ac7a11b346b92d3d": "% w użyciu według konta",
+  "61abe222e99c17c0": "% pozostało według konta",
+  "1c4fb17381b71af7": ["Brak kont Codex, Claude i Grok. Pominięto: ", ["providers"], "."],
+  "31b64d7c9c779760": "Nie zgłoszono żadnych kont.",
+  "0c5ec35d625d4aeb": [
     {
+      "t": "Text",
       "i": 1,
-      "v": "v"
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
     },
-    "% wykorzystano do tej pory"
-  ]
+    " w użyciu"
+  ],
+  "044330f10ce6159c": [
+    "Pozostało ",
+    {
+      "t": "Text",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    }
+  ],
+  "2bebb2c9c65ced7b": "T3 Code nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj."
 }

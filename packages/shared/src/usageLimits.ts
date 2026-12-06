@@ -10,6 +10,7 @@ import {
   type ServerProviderSlashCommand,
   isProviderAvailable,
   PROVIDER_DISPLAY_NAMES,
+  ProviderDriverKind,
   type ServerProvider,
   type ServerProviderUsageLimits,
   type ServerProviderUsageWindow,
@@ -23,6 +24,41 @@ import * as DateTime from "effect/DateTime";
 import { isLocalLoopbackHost, isWildcardHost } from "./hostClassification.ts";
 
 const MINUTE = 60_000;
+
+const CURSOR_AUTO_WINDOW = "autoPercentUsed";
+const CURSOR_API_WINDOW = "apiPercentUsed";
+// `agy usage` meters Gemini and Claude/GPT ("3p-") models in separate buckets.
+const ANTIGRAVITY_BUCKET = /^(gemini|3p)-/;
+const OPENCODE_GO_PREFIX = "go_";
+
+/**
+ * Whether a driver meters this window for some of its models only, so spending it never blocks
+ * every model. `accountWindows` are the windows the same account reports.
+ */
+export function isModelScopedWindow(
+  driver: ServerProvider["driver"],
+  windowId: string,
+  accountWindows: ReadonlyArray<{ readonly id: string }>,
+): boolean {
+  switch (driver) {
+    case "codex":
+      // Seat-based plans spend credits only past their plan windows.
+      return (
+        windowId === "individual" &&
+        accountWindows.some((window) => window.id === "primary" || window.id === "secondary")
+      );
+    case "claudeAgent":
+      return windowId.startsWith("seven_day_");
+    case "cursor":
+      return windowId === CURSOR_AUTO_WINDOW || windowId === CURSOR_API_WINDOW;
+    case "antigravity":
+      return ANTIGRAVITY_BUCKET.test(windowId);
+    case "opencode":
+      return windowId.startsWith(OPENCODE_GO_PREFIX);
+    default:
+      return false;
+  }
+}
 
 export function exhaustedUsageWindow(
   provider: ServerProvider | undefined,
@@ -44,17 +80,16 @@ export function exhaustedUsageWindow(
   if (model === undefined) return exhausted[0];
   switch (provider?.driver) {
     case "cursor": {
-      const api = exhausted.find((window) => window.id === "apiPercentUsed");
-      const auto = exhausted.find((window) => window.id === "autoPercentUsed");
+      const api = exhausted.find((window) => window.id === CURSOR_API_WINDOW);
+      const auto = exhausted.find((window) => window.id === CURSOR_AUTO_WINDOW);
       return /^(auto|default|grok|composer)/.test(model) ? auto && api : api;
     }
     case "antigravity": {
-      // `agy usage` meters Gemini and Claude/GPT ("3p-") models in separate buckets.
       // A saved default is an alias of the model the instance advertises as its default.
       const slug = provider.models.find((entry) => entry.aliases?.includes(model))?.slug ?? model;
       const family = slug.match(/^(gemini|claude|gpt)-/)?.[1];
       return exhausted.find((window) => {
-        const pool = window.id.match(/^(gemini|3p)-/)?.[1];
+        const pool = window.id.match(ANTIGRAVITY_BUCKET)?.[1];
         return (
           pool === undefined ||
           family === undefined ||
@@ -62,16 +97,14 @@ export function exhaustedUsageWindow(
         );
       });
     }
-    case "codex": {
-      // Seat-based plans spend credits only past their plan windows, so the credit cap blocks only plans without them.
-      const hasPlanWindows = windows.some(
-        (window) => window.id === "primary" || window.id === "secondary",
-      );
-      return exhausted.find((window) => window.id !== "individual" || !hasPlanWindows);
-    }
+    case "codex":
+      // The credit cap blocks only plans without plan windows.
+      return exhausted.find((window) => !isModelScopedWindow(provider.driver, window.id, windows));
     case "opencode":
       return exhausted.find(
-        (window) => !window.id.startsWith("go_") || model.startsWith("opencode-go/"),
+        (window) =>
+          !isModelScopedWindow(provider.driver, window.id, windows) ||
+          model.startsWith("opencode-go/"),
       );
     default:
       return exhausted[0];
@@ -539,6 +572,10 @@ export interface LimitPoolWindow {
   readonly usedPercent: number;
   readonly pace: LimitPace | null;
   readonly paceRemainingPercent: number | null;
+  /** When the pool empties at its current rate, if that comes before its next refill. */
+  readonly runsOutAt: number | null;
+  /** Spending at its current rate reaches the reset with quota to spare. */
+  readonly onTrack: boolean;
   readonly resets: ReadonlyArray<{
     readonly member: LimitPoolMember;
     readonly at: number;
@@ -574,8 +611,8 @@ function hasDuplicateCursorTotal(pool: LimitPool): boolean {
 
 export function displayLimitWindows(pool: LimitPool) {
   if (pool.driver !== "cursor") return pool.windows;
-  const hasAuto = pool.windows.some((window) => window.id === "autoPercentUsed");
-  const hasApi = pool.windows.some((window) => window.id === "apiPercentUsed");
+  const hasAuto = pool.windows.some((window) => window.id === CURSOR_AUTO_WINDOW);
+  const hasApi = pool.windows.some((window) => window.id === CURSOR_API_WINDOW);
   const hideTotal = (hasAuto && hasApi) || hasDuplicateCursorTotal(pool);
   return pool.windows
     .filter((window) => !hideTotal || window.id !== "totalPercentUsed")
@@ -802,7 +839,14 @@ function poolWindows(accounts: readonly LimitAccount[], now: number): readonly L
       const share = elapsedShare(m.window, now);
       return share === null
         ? []
-        : [{ used: m.window.usedPercent, elapsed: share, weight: weightOf.get(m)! }];
+        : [
+            {
+              used: m.window.usedPercent,
+              elapsed: share,
+              elapsedMs: share * (m.window.windowDurationMins ?? 0) * MINUTE,
+              weight: weightOf.get(m)!,
+            },
+          ];
     });
     const timedWeight = timed.reduce((sum, t) => sum + t.weight, 0);
     const timedUsed = timed.reduce((sum, t) => sum + t.used * t.weight, 0) / timedWeight;
@@ -826,6 +870,15 @@ function poolWindows(accounts: readonly LimitAccount[], now: number): readonly L
             ];
       })
       .sort((left, right) => left.at - right.at);
+    const pace = meanElapsed === null ? null : paceOfShares(timedUsed, meanElapsed);
+    const elapsedMs = timed.reduce((sum, t) => sum + t.elapsedMs * t.weight, 0) / timedWeight;
+    // A window that has barely started has too little history to project from.
+    const hasHistory = meanElapsed !== null && meanElapsed >= 0.1;
+    const emptiesAt =
+      pace === "ahead" && hasHistory && elapsedMs > 0 && usedPercent < 100 && timedUsed < 100
+        ? now + ((100 - timedUsed) * elapsedMs) / timedUsed
+        : null;
+    const refill = nextRefill(resets, now);
     return {
       id,
       kind: first.kind,
@@ -836,13 +889,323 @@ function poolWindows(accounts: readonly LimitAccount[], now: number): readonly L
       ),
       usedPercent: Math.round(usedPercent),
       remainingPercent: Math.round(100 - usedPercent),
-      pace: meanElapsed === null ? null : paceOfShares(timedUsed, meanElapsed),
+      pace,
       paceRemainingPercent: meanElapsed === null ? null : Math.round((1 - meanElapsed) * 100),
+      runsOutAt: emptiesAt !== null && (!refill || emptiesAt < refill.at) ? emptiesAt : null,
+      onTrack:
+        hasHistory &&
+        timed.length === members.length &&
+        timedUsed > 0 &&
+        meanElapsed < 1 &&
+        timedUsed <= meanElapsed * 100,
       resets,
     };
   });
   const driver = accounts[0]?.driver;
   return pools.sort((left, right) => compareUsageWindows(driver, left, right));
+}
+
+// A limit that names models, or that the driver meters per model family, never blocks every model.
+function isModelScoped(window: LimitPoolWindow): boolean {
+  return window.members.every(
+    ({ account, window: reported }) =>
+      reported.modelIds !== undefined ||
+      reported.providerIds !== undefined ||
+      isModelScopedWindow(account.driver, reported.id, account.limits.windows),
+  );
+}
+
+/** The next reset that gives a pool quota back. */
+function nextRefill(resets: LimitPoolWindow["resets"], now: number) {
+  return resets.find((reset) => reset.at > now && reset.restoresPercent > 0);
+}
+
+export type LimitLead =
+  | { readonly kind: "runsOut"; readonly inMs: number }
+  /** Every account that has the limit has spent it. */
+  | { readonly kind: "reached" };
+
+export interface LimitLine {
+  readonly window: LimitPoolWindow;
+  readonly label: string;
+  readonly description: string | undefined;
+  /** Only some of the provider's accounts report it. */
+  readonly partial: boolean;
+  /** What needs attention, if anything. */
+  readonly lead: LimitLead | null;
+  readonly timing:
+    | { readonly kind: "refill"; readonly at: number; readonly restoresPercent: number }
+    | { readonly kind: "reset"; readonly countdown: ResetCountdown }
+    | null;
+}
+
+export const limitLineKey = (line: LimitLine) => `${line.window.kind}:${line.window.id}`;
+
+export const limitLineWarns = (line: LimitLine) =>
+  line.lead !== null || line.window.remainingPercent === 0;
+
+export interface LimitSummary {
+  readonly lines: readonly LimitLine[];
+  /** The limit the provider's row shows. */
+  readonly headline: LimitLine | null;
+  /** Other limits in trouble, the ones that block every model first. */
+  readonly alerts: readonly LimitLine[];
+  /** Accounts out of some limit while no limit is out on every account. */
+  readonly spentAccounts: number;
+}
+
+/** `windowDetails` names a window; clients pass translated copy. */
+export function summarizeLimitPool(
+  pool: LimitPool,
+  now: number,
+  windowDetails: (
+    id: string,
+    pool: LimitPool,
+  ) =>
+    | { readonly label: string | null; readonly description: string | undefined }
+    | undefined = cursorUsageWindowDetails,
+): LimitSummary {
+  const lines = displayLimitWindows(pool).map((window): LimitLine => {
+    const shared = window.members.length > 1;
+    const refill = nextRefill(window.resets, now);
+    const only = window.members[0]?.window;
+    const countdown = only ? resetCountdown(only, now) : null;
+    const details = pool.driver === "cursor" ? windowDetails(window.id, pool) : undefined;
+    return {
+      window,
+      label: details?.label ?? window.label,
+      description: details?.description,
+      partial: pool.accounts.length > 1 && window.members.length < pool.accounts.length,
+      lead: window.members.every((member) => member.window.usedPercent >= 100)
+        ? { kind: "reached" }
+        : window.runsOutAt !== null
+          ? { kind: "runsOut", inMs: window.runsOutAt - now }
+          : null,
+      timing: shared
+        ? refill
+          ? { kind: "refill", at: refill.at, restoresPercent: refill.restoresPercent }
+          : null
+        : countdown
+          ? { kind: "reset", countdown }
+          : null,
+    };
+  });
+  const general = lines.filter((line) => !line.partial && !isModelScoped(line.window));
+  // The tightest limit that applies to everything leads; with none, the roomiest alternative does.
+  const headline =
+    general.length > 0
+      ? general.reduce((tight, line) =>
+          line.window.remainingPercent < tight.window.remainingPercent ? line : tight,
+        )
+      : lines.length > 0
+        ? lines.reduce((best, line) =>
+            line.window.remainingPercent > best.window.remainingPercent ? line : best,
+          )
+        : null;
+  const spent = new Set(
+    general.flatMap((line) =>
+      line.window.members.flatMap((member) =>
+        member.window.usedPercent >= 100 ? [member.account.key] : [],
+      ),
+    ),
+  );
+  return {
+    lines,
+    headline,
+    spentAccounts: general.some((line) => line.lead?.kind === "reached") ? 0 : spent.size,
+    alerts: [...general, ...lines.filter((line) => !general.includes(line))].filter(
+      (line) => line !== headline && line.lead !== null,
+    ),
+  };
+}
+
+/** What a provider's row says beyond its limits, and whether it has anything to open. */
+export function limitRowDetails(
+  pool: LimitPool,
+  summary: LimitSummary,
+  issues: readonly LimitIssueAccount[],
+) {
+  const accounts = pool.accounts;
+  const multi = accounts.length + issues.length > 1;
+  const zeroCapAccounts = summary.lines.some((line) => line.window.kind === "monthly")
+    ? 0
+    : accounts.filter((account) => account.limits.zeroSpendCap).length;
+  const externalLinks = [
+    ...new Map(
+      accounts.flatMap((account) =>
+        account.limits.externalUsage
+          ? [[account.limits.externalUsage.url, account.limits.externalUsage] as const]
+          : [],
+      ),
+    ).values(),
+  ];
+  return {
+    multi,
+    needAccess: issues.filter((issue) => issue.state === "needsAccess").length,
+    failed: issues.filter((issue) => issue.state === "failed").length,
+    banked: accounts.reduce(
+      (sum, account) => sum + (account.limits.resetCredits?.availableCount ?? 0),
+      0,
+    ),
+    zeroCapAccounts,
+    externalLinks,
+    expandable:
+      summary.lines.length > 1 ||
+      multi ||
+      zeroCapAccounts > 0 ||
+      externalLinks.length > 0 ||
+      accounts.some(
+        (account) =>
+          account.email || (account.redeem && account.limits.resetCredits?.availableCount),
+      ) ||
+      summary.lines.some((line) => line.description),
+  };
+}
+
+const HTTP_QUOTA_DRIVER = ProviderDriverKind.make("http-quota");
+
+/** An HTTP quota source pooled like a provider, one account per quota account. */
+export function httpQuotaPool(
+  source: ReturnType<typeof collectHttpQuotaSources>[number],
+  now: number,
+): LimitPool {
+  const accounts = (source.quotaAccounts ?? []).map((account): LimitAccount => ({
+    key: `${source.key}:${account.id}`,
+    driver: HTTP_QUOTA_DRIVER,
+    displayName: account.label,
+    email: undefined,
+    plan: undefined,
+    accentColor: undefined,
+    environments: [],
+    sourceLabel: null,
+    redeem: null,
+    limits: { checkedAt: source.checkedAt, windows: account.windows },
+  }));
+  return (
+    collectLimitPools(accounts, now)[0] ?? { driver: HTTP_QUOTA_DRIVER, accounts, windows: [] }
+  );
+}
+
+/** An account the Limits page cannot show bars for, and why. */
+export interface LimitIssueAccount {
+  readonly key: string;
+  readonly driver: ServerProvider["driver"];
+  readonly displayName: string | null;
+  readonly email: string | undefined;
+  /** The environment or hub that reported it. */
+  readonly where: string;
+  readonly state: "needsAccess" | "failed" | "unsupported" | "external" | "empty";
+  /** Written by the server. */
+  readonly message: string | undefined;
+  readonly external: ServerProviderUsageLimits["externalUsage"];
+  readonly access: {
+    readonly environmentId: EnvironmentId;
+    readonly instanceId: ProviderInstanceId;
+  } | null;
+}
+
+export function collectLimitIssues(
+  presentations: LimitPresentations,
+): readonly LimitIssueAccount[] {
+  const issues: LimitIssueAccount[] = [];
+  const labelEnvironment = presentations.size > 1;
+  // A failed hub read needs no row when another report already shows the account.
+  const failedHubAccounts = unshownFailedHubAccounts(presentations);
+  for (const [environmentId, presentation] of presentations) {
+    const environmentLabel = presentation.entry.target.label;
+    for (const provider of providersWithLimits(presentation.serverConfig?.providers ?? [])) {
+      const limits = provider.usageLimits;
+      if (!limits) continue;
+      const external = provider.auth.status === "authenticated" ? limits.externalUsage : undefined;
+      const state = limits.needsUsageAccess
+        ? "needsAccess"
+        : limits.unavailable?.reason === "probeFailed"
+          ? "failed"
+          : limits.unavailable?.reason === "unsupported"
+            ? external
+              ? "external"
+              : // A bare unsupported means the account has no limits to show.
+                limits.unavailable.message
+                ? "unsupported"
+                : null
+            : limits.windows.length > 0
+              ? null
+              : external
+                ? "external"
+                : "empty";
+      if (state === null) continue;
+      issues.push({
+        key: `${environmentId}:${provider.instanceId}`,
+        driver: provider.driver,
+        displayName: provider.displayName?.trim() || null,
+        email: provider.auth.email,
+        where: environmentLabel,
+        state,
+        message: limits.unavailable?.message,
+        external,
+        access: state === "needsAccess" ? { environmentId, instanceId: provider.instanceId } : null,
+      });
+    }
+    for (const source of presentation.serverConfig?.usageLimitSources ?? []) {
+      for (const account of source.accounts) {
+        const name = failedHubAccounts.get(account);
+        if (name === undefined) continue;
+        issues.push({
+          key: `${environmentId}:${source.id}:${account.id}`,
+          driver: account.driver,
+          displayName: account.email ? null : name,
+          email: account.email,
+          where: labelEnvironment ? `${environmentLabel} · ${source.label}` : source.label,
+          state: "failed",
+          message: account.usageLimits.unavailable?.message,
+          external: undefined,
+          access: null,
+        });
+      }
+    }
+  }
+  return issues;
+}
+
+/** A limit source that reports nothing to pool, so it gets a row of its own. */
+export interface LimitSourceNotice {
+  readonly key: string;
+  readonly label: string;
+  readonly state: "error" | "skipped" | "empty";
+  readonly error: string | undefined;
+  readonly unreadProviders: readonly string[];
+}
+
+export function collectLimitSourceNotices(
+  presentations: LimitPresentations,
+): readonly LimitSourceNotice[] {
+  const notices = new Map<string, LimitSourceNotice>();
+  for (const [environmentId, presentation] of presentations) {
+    for (const source of presentation.serverConfig?.usageLimitSources ?? []) {
+      const reported =
+        source.kind === "http" ? (source.quotaAccounts?.length ?? 0) : source.accounts.length;
+      const state = source.error
+        ? "error"
+        : source.accounts.length === 0 && source.unreadProviders?.length
+          ? "skipped"
+          : reported === 0
+            ? "empty"
+            : null;
+      const key = hubIdentity(environmentId, source);
+      if (state === null || notices.has(key)) continue;
+      notices.set(key, {
+        key,
+        label:
+          presentations.size > 1
+            ? `${presentation.entry.target.label} · ${source.label}`
+            : source.label,
+        state,
+        error: source.error,
+        unreadProviders: source.unreadProviders ?? [],
+      });
+    }
+  }
+  return [...notices.values()];
 }
 
 function limitsNotice(limits: ServerProviderUsageLimits): string | null {

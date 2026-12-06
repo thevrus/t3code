@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { compareTimestamps, msUntilRelativeTimeChange, relativeTime } from "./time";
+import {
+  compareTimestamps,
+  formatUpcomingDay,
+  msUntilRelativeTimeChange,
+  relativeTime,
+} from "./time";
 
 const at = "2026-10-19T12:00:00.000Z";
 const timestamp = Date.parse(at);
@@ -32,5 +37,18 @@ describe("relative time", () => {
     expect(relativeTime(at, nowMs)).toBe(before);
     expect(msUntilRelativeTimeChange(at, nowMs)).toBe(1);
     expect(relativeTime(at, nowMs + 1)).toBe(after);
+  });
+});
+
+describe("upcoming day", () => {
+  const now = new Date(2026, 11, 9, 21, 0).getTime();
+
+  it("names the weekday within a week, then the date, and leaves a nearer time to a countdown", () => {
+    expect(formatUpcomingDay(now + 86_400_000 - 1, now, "en-US")).toBeNull();
+    expect(formatUpcomingDay(new Date(2026, 11, 12, 9, 0).getTime(), now, "en-US")).toMatch(
+      /^Sat,? 9:00\sAM$/,
+    );
+    // The same weekday next week would read as today.
+    expect(formatUpcomingDay(new Date(2026, 11, 16, 9, 0).getTime(), now, "en-US")).toBe("Dec 16");
   });
 });

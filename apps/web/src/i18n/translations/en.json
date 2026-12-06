@@ -21671,41 +21671,8 @@
   "59e6cdf357f52c19": "The line is where even spending would be.",
   "82f94ffdb2c10992": "Use a reset credit?",
   "2ddc8e12899a5f25": "Use credit",
-  "41f3328940bf1211": ["Account ", ["initials"]],
-  "21fbd82ecb2862c7": "Plan",
-  "542b6cc324265cb6": "Via",
-  "b542cf2e60ab1a0a": "Left",
-  "d842db45f35ec58e": "Resets",
-  "e686e0ac1986b577": "Even pace",
-  "9915572f1f5d2fac": [["timeLeft"], "% left by now"],
-  "1c882890d60a10ff": "Restores",
-  "978ddc74c8ebe025": ["+", ["percent"], "% of pool"],
-  "1d276746d73a51bd": "Using reset credit…",
-  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% left"],
-  "a8a79aa2f38c0d46": "Segment",
   "6bbf019322d4310a": "$0 cap",
   "809a44f7d19a7a67": "Manage usage",
-  "a00e74aaa421c524": "left",
-  "79dc57b3b1a40f91": [
-    {
-      "t": "span",
-      "i": 1,
-      "c": [
-        "↻ +",
-        {
-          "i": 2,
-          "v": "v"
-        },
-        "%"
-      ]
-    },
-    " ",
-    "in ",
-    {
-      "i": 3,
-      "v": "v"
-    }
-  ],
   "8bd6f07136317c8f": "No provider on the selected environments reports subscription limits.",
   "2bebb2c9c65ced7b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
   "d57eef71f53204b9": "Cost",
@@ -22886,7 +22853,6 @@
   "c3a48b9bbe9004ae": "Show usage consumed",
   "3c6389b97a0c96f7": "Fill usage limit bars from 0% to 100% used instead of draining the remaining allowance.",
   "c63e9a5eafa16acb": "usage limits bars direction used remaining quota percent",
-  "8df7cab528d61531": "used",
   "e0baa87d79ec7ed5": [["label"], ": ", ["used"], "% used, ", ["resetsIn"]],
   "ce5c14971ba74aae": [["label"], ": ", ["used"], "% used"],
   "cdf3d054142d3cdc": [
@@ -22900,9 +22866,125 @@
   ],
   "10751469b037b920": [["label"], ": ", ["used"], "% used, ", ["timeLeft"], "% of the window left"],
   "1ce8ed8a85af072d": [["used"], "% used · ", ["timeLeft"], "% of the window left"],
-  "aaece382549a115a": [["name"], ": ", ["used"], "% used"],
   "ca834f7ebabb9f37": [["label"], ": ", ["used"], "% used across ", ["accounts"], " accounts"],
   "39b83a62239554fc": "Reset usage limit bar direction to default",
-  "1d28859f957f9a4b": "Used",
-  "4817dcff4ca87b3a": [["elapsed"], "% used by now"]
+  "1e7d5340da745268": "Needs usage access",
+  "9f6fcdf9345deec2": "Allow",
+  "e5b72721f81ce828": "Couldn't read limits",
+  "6909e1d29bfd09a7": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " of ", ["total"], " accounts has this limit"],
+        "other": [["count"], " of ", ["total"], " accounts have this limit"]
+      }
+    ]
+  ],
+  "ac7a11b346b92d3d": "% used by account",
+  "61abe222e99c17c0": "% left by account",
+  "3a62826e09abb20d": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " account needs usage access"],
+        "other": [["count"], " accounts need usage access"]
+      }
+    ]
+  ],
+  "03c5153e7db9cc31": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Couldn't read ", ["count"], " account"],
+        "other": ["Couldn't read ", ["count"], " accounts"]
+      }
+    ]
+  ],
+  "37bae809f2a5a446": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " reset banked"],
+        "other": [["count"], " resets banked"]
+      }
+    ]
+  ],
+  "a75e89e116de63d8": [
+    [
+      "count",
+      "plural",
+      {
+        "one": [["count"], " of ", ["total"], " accounts has reached a limit"],
+        "other": [["count"], " of ", ["total"], " accounts have reached a limit"]
+      }
+    ]
+  ],
+  "07066556ad1bb4d7": [["label"], ": ", ["status"]],
+  "0d7cecfb8873b6c3": "On track",
+  "7a02ebd70ebc6e40": "Nothing used yet",
+  "f52b79231a32c197": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Extra usage is capped at $0 on ", ["count"], " account."],
+        "other": ["Extra usage is capped at $0 on ", ["count"], " accounts."]
+      }
+    ]
+  ],
+  "ea51325ab04c63b8": "Extra usage is capped at $0.",
+  "1c4fb17381b71af7": ["No Codex, Claude, or Grok accounts. Skipped ", ["providers"], "."],
+  "31b64d7c9c779760": "No accounts reported.",
+  "4dba4198ec9b3270": ["Runs out in about ", ["duration"]],
+  "a945a6b908426a80": "Limit reached",
+  "692497aa6f819bb4": "Every account is at its limit",
+  "11cadbbf1df3ab9f": [
+    [
+      "count",
+      "plural",
+      {
+        "one": ["Limit reached on the ", ["count"], " account that has it"],
+        "other": ["Limit reached on all ", ["count"], " accounts that have it"]
+      }
+    ]
+  ],
+  "89183a5cf1729741": ["+", ["percent"], "% on ", ["day"]],
+  "ed3d33ec5b19a162": ["+", ["percent"], "% in ", ["duration"]],
+  "8c3b343082874d71": "Resets now",
+  "6f53b58a051a945b": ["Resets ", ["day"]],
+  "e5e8ba5c8b18773d": ["Resets in ", ["duration"]],
+  "0c5ec35d625d4aeb": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " ",
+    "used"
+  ],
+  "044330f10ce6159c": [
+    {
+      "t": "span",
+      "i": 1,
+      "c": [
+        {
+          "i": 2,
+          "v": "v"
+        },
+        "%"
+      ]
+    },
+    " ",
+    "left"
+  ]
 }

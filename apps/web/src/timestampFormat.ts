@@ -312,6 +312,34 @@ export function formatUpcomingTimestamp(
   return `${formatNumericDate(date, targetDay.year === today.year, timeZone)} ${time}`;
 }
 
+const upcomingDayFormatterCache = new Map<string, Intl.DateTimeFormat>();
+
+/** The weekday and time within a week, then the date; null less than a day away. */
+export function formatUpcomingDay(
+  at: number,
+  timestampFormat: TimestampFormat,
+  nowMs: number,
+  locale?: string,
+): string | null {
+  if (at - nowMs < DAY_MS) return null;
+  const date = new Date(at);
+  const daysAway =
+    calendarDay(date, undefined).index - calendarDay(new Date(nowMs), undefined).index;
+  const hourCycle = resolveHour12(timestampFormat) ? "h12" : "h23";
+  const cacheKey = `${daysAway < 7 ? hourCycle : "date"}:${locale ?? ""}`;
+  let formatter = upcomingDayFormatterCache.get(cacheKey);
+  if (!formatter) {
+    formatter = new Intl.DateTimeFormat(locale, {
+      ...(daysAway < 7
+        ? { weekday: "short", hour: "numeric", minute: "2-digit", hourCycle }
+        : { month: "short", day: "numeric" }),
+      timeZone: "UTC",
+    });
+    upcomingDayFormatterCache.set(cacheKey, formatter);
+  }
+  return formatter.format(wallClockAsUtc(date));
+}
+
 /** `label` is the whole phrase ("5m ago"); `value` and `suffix` split it for styled layouts. */
 type RelativeTimeParts = { value: string; suffix: string | null; label: string };
 export type RelativeTimeState =

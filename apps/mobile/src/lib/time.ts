@@ -22,6 +22,21 @@ export function relativeTime(
   return sharedRelativeTime(input, nowMs, resolve);
 }
 
+const DAY_MS = 86_400_000;
+
+/** The weekday and time within a week, then the date; null less than a day away. */
+export function formatUpcomingDay(at: number, nowMs: number, locale?: string): string | null {
+  if (at - nowMs < DAY_MS) return null;
+  const midnight = (ms: number) => new Date(ms).setHours(0, 0, 0, 0);
+  const daysAway = Math.round((midnight(at) - midnight(nowMs)) / DAY_MS);
+  return new Date(at).toLocaleString(
+    locale,
+    daysAway < 7
+      ? { weekday: "short", hour: "numeric", minute: "2-digit" }
+      : { month: "short", day: "numeric" },
+  );
+}
+
 /** Milliseconds until the relative-time label next changes. */
 export function msUntilRelativeTimeChange(
   input: string,
