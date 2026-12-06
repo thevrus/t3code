@@ -20,6 +20,7 @@ import {
   FolderIcon,
   MessagesSquareIcon,
   PackageIcon,
+  PlugIcon,
   SettingsIcon,
   UserRoundIcon,
   type LucideIcon,
@@ -30,7 +31,7 @@ import { memo, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type ComposerSlashCommand, type ComposerTriggerKind } from "../../composer-logic";
 import { cn } from "~/lib/utils";
 import { Badge } from "../ui/badge";
-import { Command, CommandGroup, CommandItem, CommandList } from "../ui/command";
+import { Command, CommandGroup, CommandGroupLabel, CommandItem, CommandList } from "../ui/command";
 import { Tooltip, TooltipPopup, TooltipTrigger } from "../ui/tooltip";
 import { EnvironmentMachineIcon } from "../EnvironmentMachineIcon";
 import { PierreEntryIcon } from "./PierreEntryIcon";
@@ -240,22 +241,25 @@ export const ComposerCommandMenu = memo(function ComposerCommandMenu(props: {
             className="min-h-0 scroll-pb-6"
             scrollAreaClassName="max-h-72"
           >
-            <CommandGroup>
-              {props.items.map((item) => (
-                <ComposerCommandMenuItem
-                  key={item.id}
-                  optionId={composerSuggestionOptionId(props.listId, item.id)}
-                  item={item}
-                  triggerKind={props.triggerKind}
-                  resolvedTheme={props.resolvedTheme}
-                  isActive={props.activeItemId === item.id}
-                  descriptionDismissed={props.activeItemId === item.id && descriptionDismissed}
-                  onDescriptionDismissedChange={setDescriptionDismissed}
-                  onPointerHighlight={onPointerHighlight}
-                  onSelect={props.onSelect}
-                />
-              ))}
-            </CommandGroup>
+            {groupComposerMenuItems(props.triggerKind, props.items).map((group) => (
+              <CommandGroup key={group.key}>
+                {group.label ? <CommandGroupLabel>{m(group.label)}</CommandGroupLabel> : null}
+                {group.items.map((item) => (
+                  <ComposerCommandMenuItem
+                    key={item.id}
+                    optionId={composerSuggestionOptionId(props.listId, item.id)}
+                    item={item}
+                    triggerKind={props.triggerKind}
+                    resolvedTheme={props.resolvedTheme}
+                    isActive={props.activeItemId === item.id}
+                    descriptionDismissed={props.activeItemId === item.id && descriptionDismissed}
+                    onDescriptionDismissedChange={setDescriptionDismissed}
+                    onPointerHighlight={onPointerHighlight}
+                    onSelect={props.onSelect}
+                  />
+                ))}
+              </CommandGroup>
+            ))}
           </CommandList>
         ) : (
           <div className="px-5 pt-3.5 pb-7">
@@ -367,14 +371,7 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
       ) : null}
       <span className="flex min-w-0 flex-1 items-center gap-2">
         <span className="min-w-0 max-w-[45%] shrink-0 truncate font-sans text-xs font-medium">
-          {isSlashSkill ? (
-            <>
-              <span className="text-secondary-label">/skill:</span>
-              {formatProviderSkillDisplayName(isSlashSkill)}
-            </>
-          ) : (
-            props.item.label
-          )}
+          {isSlashSkill ? `/${formatProviderSkillDisplayName(isSlashSkill)}` : props.item.label}
         </span>
         <Tooltip open={descriptionTruncated && !props.descriptionDismissed}>
           <TooltipTrigger
@@ -391,9 +388,9 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
           <TooltipPopup>{props.item.description}</TooltipPopup>
         </Tooltip>
         {skillSourceKind ? (
-          <SkillSourceBadge
-            kind={skillSourceKind}
-            showSkillSuffix={props.triggerKind === "skill"}
+          <SourceBadge
+            icon={SKILL_SOURCE_ICON_BY_KIND[skillSourceKind]}
+            label={SKILL_SOURCE_LABEL_BY_KIND[skillSourceKind]}
           />
         ) : null}
       </span>
@@ -406,7 +403,7 @@ export function composerSuggestionOptionId(listId: string, itemId: string): stri
   return `${listId}-${encodeURIComponent(JSON.stringify(itemId))}`;
 }
 
-const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string> = {
+const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string | Msg> = {
   path: msg("Files and folders"),
   "pull-request": msg("Pull requests"),
   "slash-command": msg("Commands"),
@@ -415,6 +412,7 @@ const LISTBOX_LABEL_BY_TRIGGER: Record<ComposerTriggerKind, string> = {
 
 const SKILL_SOURCE_ICON_BY_KIND: Record<ProviderSkillSourceKind, LucideIcon> = {
   app: BlocksIcon,
+  plugin: PlugIcon,
   repo: FolderIcon,
   project: FolderIcon,
   personal: UserRoundIcon,
@@ -422,44 +420,51 @@ const SKILL_SOURCE_ICON_BY_KIND: Record<ProviderSkillSourceKind, LucideIcon> = {
   other: PackageIcon,
 };
 
-const SKILL_SOURCE_LABEL_BY_KIND: Record<
-  ProviderSkillSourceKind,
-  { readonly label: string | Msg; readonly skillLabel: string }
-> = {
-  app: {
-    label: msg({ context: "skill source badge" })`App`,
-    skillLabel: msg("App Skill"),
-  },
-  repo: {
-    label: msg({ context: "skill source badge" })`Repo`,
-    skillLabel: msg("Repo Skill"),
-  },
-  project: {
-    label: msg({ context: "skill source badge" })`Project`,
-    skillLabel: msg("Project Skill"),
-  },
-  personal: {
-    label: msg({ context: "skill source badge" })`Personal`,
-    skillLabel: msg("Personal Skill"),
-  },
-  system: {
-    label: msg({ context: "skill source badge" })`System`,
-    skillLabel: msg("System Skill"),
-  },
-  other: {
-    label: msg({ context: "skill source badge" })`Provider`,
-    skillLabel: msg("Provider Skill"),
-  },
+const SKILL_SOURCE_LABEL_BY_KIND: Record<ProviderSkillSourceKind, string | Msg> = {
+  app: msg({ context: "skill source badge" })`App`,
+  plugin: msg({ context: "skill source badge" })`Plugin`,
+  repo: msg({ context: "skill source badge" })`Repo`,
+  project: msg({ context: "skill source badge" })`Project`,
+  personal: msg({ context: "skill source badge" })`Personal`,
+  system: msg({ context: "skill source badge" })`System`,
+  other: msg({ context: "skill source badge" })`Provider`,
 };
 
-function SkillSourceBadge(props: { kind: ProviderSkillSourceKind; showSkillSuffix: boolean }) {
+function SourceBadge(props: { icon: LucideIcon; label: string | Msg }) {
   const m = useMessages();
-  const Icon = SKILL_SOURCE_ICON_BY_KIND[props.kind];
-  const labels = SKILL_SOURCE_LABEL_BY_KIND[props.kind];
   return (
     <Badge className="ms-auto" variant="secondary">
-      <Icon aria-hidden="true" className="text-current" />
-      {m(props.showSkillSuffix ? labels.skillLabel : labels.label)}
+      <props.icon aria-hidden="true" className="text-current" />
+      {m(props.label)}
     </Badge>
   );
+}
+
+type ComposerMenuGroup = {
+  readonly key: string;
+  readonly label: string | Msg | null;
+  readonly items: ComposerCommandItem[];
+};
+
+/** Splits the unfiltered slash menu into commands and skills; a ranked search stays one list. */
+export function groupComposerMenuItems(
+  triggerKind: ComposerTriggerKind | null,
+  items: ComposerCommandItem[],
+): ComposerMenuGroup[] {
+  const firstSkill = items.findIndex((item) => item.type === "skill");
+  if (
+    triggerKind !== "slash-command" ||
+    firstSkill <= 0 ||
+    items.slice(firstSkill).some((item) => item.type !== "skill")
+  ) {
+    return [{ key: "all", label: null, items }];
+  }
+  return [
+    {
+      key: "commands",
+      label: LISTBOX_LABEL_BY_TRIGGER["slash-command"],
+      items: items.slice(0, firstSkill),
+    },
+    { key: "skills", label: LISTBOX_LABEL_BY_TRIGGER.skill, items: items.slice(firstSkill) },
+  ];
 }
