@@ -22,6 +22,7 @@ import {
   PackageIcon,
   PlugIcon,
   SettingsIcon,
+  SlashIcon,
   UserRoundIcon,
   type LucideIcon,
 } from "lucide-react";
@@ -392,6 +393,8 @@ const ComposerCommandMenuItem = memo(function ComposerCommandMenuItem(props: {
             icon={SKILL_SOURCE_ICON_BY_KIND[skillSourceKind]}
             label={SKILL_SOURCE_LABEL_BY_KIND[skillSourceKind]}
           />
+        ) : props.item.type === "provider-slash-command" && props.item.command.custom ? (
+          <SourceBadge icon={SlashIcon} label={CUSTOM_COMMAND_LABEL} />
         ) : null}
       </span>
     </CommandItem>
@@ -446,16 +449,22 @@ type ComposerMenuGroup = {
   readonly items: ComposerCommandItem[];
 };
 
-/** Splits the unfiltered slash menu into commands and skills; a ranked search stays one list. */
+const CUSTOM_COMMAND_LABEL = msg({ context: "skill source badge" })`Custom`;
+
+const isInstalledMenuItem = (item: ComposerCommandItem) =>
+  item.type === "skill" || (item.type === "provider-slash-command" && item.command.custom === true);
+
+/** Heads the slash menu with Commands and Skills while the two sit apart; an interleaved ranking stays one list. */
 export function groupComposerMenuItems(
   triggerKind: ComposerTriggerKind | null,
   items: ComposerCommandItem[],
 ): ComposerMenuGroup[] {
-  const firstSkill = items.findIndex((item) => item.type === "skill");
+  const firstInstalled = items.findIndex(isInstalledMenuItem);
+  const installed = items.slice(firstInstalled);
   if (
     triggerKind !== "slash-command" ||
-    firstSkill <= 0 ||
-    items.slice(firstSkill).some((item) => item.type !== "skill")
+    firstInstalled <= 0 ||
+    !installed.every(isInstalledMenuItem)
   ) {
     return [{ key: "all", label: null, items }];
   }
@@ -463,8 +472,8 @@ export function groupComposerMenuItems(
     {
       key: "commands",
       label: LISTBOX_LABEL_BY_TRIGGER["slash-command"],
-      items: items.slice(0, firstSkill),
+      items: items.slice(0, firstInstalled),
     },
-    { key: "skills", label: LISTBOX_LABEL_BY_TRIGGER.skill, items: items.slice(firstSkill) },
+    { key: "skills", label: LISTBOX_LABEL_BY_TRIGGER.skill, items: installed },
   ];
 }

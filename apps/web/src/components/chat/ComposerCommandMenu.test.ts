@@ -5,11 +5,11 @@ import { type ComposerCommandItem, groupComposerMenuItems } from "./ComposerComm
 
 const provider = ProviderDriverKind.make("claudeAgent");
 
-const command = (name: string): ComposerCommandItem => ({
+const command = (name: string, custom?: true): ComposerCommandItem => ({
   id: `provider-slash-command:${name}`,
   type: "provider-slash-command",
   provider,
-  command: { name },
+  command: { name, ...(custom ? { custom } : {}) },
   label: `/${name}`,
   description: "",
 });
@@ -53,6 +53,30 @@ describe("groupComposerMenuItems", () => {
       ),
     ).toEqual([
       ["all", ["provider-slash-command:rename", "skill:review", "provider-slash-command:recap"]],
+    ]);
+  });
+
+  it("files a user's own provider commands under skills, not built-in commands", () => {
+    expect(
+      groupIds(
+        groupComposerMenuItems("slash-command", [
+          command("rename"),
+          command("deploy", true),
+          skill("review"),
+        ]),
+      ),
+    ).toEqual([
+      ["commands", ["provider-slash-command:rename"]],
+      ["skills", ["provider-slash-command:deploy", "skill:review"]],
+    ]);
+  });
+
+  it("keeps the headings for a search whose matches still sit apart", () => {
+    expect(
+      groupIds(groupComposerMenuItems("slash-command", [command("review"), skill("reviewer")])),
+    ).toEqual([
+      ["commands", ["provider-slash-command:review"]],
+      ["skills", ["skill:reviewer"]],
     ]);
   });
 

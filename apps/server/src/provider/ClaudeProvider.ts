@@ -53,6 +53,7 @@ import {
 import {
   customClaudeApiEndpointHost,
   discoverClaudeSkills,
+  SYNCED_SKILL_PREFIX,
   readClaudeSettingsEnv,
 } from "./Drivers/ClaudeSkills.ts";
 import type { ProviderWorkspaceSnapshot } from "@t3tools/provider-core/server/driver";
@@ -383,21 +384,30 @@ function parseClaudeEffortCapSources(
 function parseClaudeInitializationCommands(
   commands: ReadonlyArray<ClaudeSlashCommand> | undefined,
 ): ReadonlyArray<ServerProviderSlashCommand> {
+  const builtinNames = new Set(
+    (commands ?? []).flatMap((command) =>
+      command.builtin === true ? [command.name.trim().toLowerCase()] : [],
+    ),
+  );
   return dedupeSlashCommands(
     (commands ?? []).flatMap((command) => {
       const name = nonEmptyProbeString(command.name);
-      if (!name) {
+      // `/name` runs the built-in, so a custom command it shadows is never reachable.
+      if (!name || (command.builtin !== true && builtinNames.has(name.toLowerCase()))) {
         return [];
       }
 
       const description = nonEmptyProbeString(command.description);
       const argumentHint = nonEmptyProbeString(command.argumentHint);
+      // An older Claude Code marks no row; only a list that marks its own commands proves the rest custom.
+      const custom = builtinNames.size > 0 && command.builtin !== true;
 
       return [
         {
           name,
           ...(description ? { description } : {}),
           ...(argumentHint ? { input: { hint: argumentHint } } : {}),
+          ...(custom ? { custom: true } : {}),
         } satisfies ServerProviderSlashCommand,
       ];
     }),
@@ -649,6 +659,8 @@ export const probeClaudeWorkspaceSnapshot = Effect.fn("probeClaudeWorkspaceSnaps
     : undefined;
   const capabilities =
     probeResult && Result.isSuccess(probeResult) ? probeResult.success : undefined;
+  // Claude Code also lists each synced skill as a bare command; its skill row already offers it.
+  const skillNames = new Set(skills.map((skill) => skill.name.toLowerCase()));
   return {
     ...machineSnapshot,
     skills,
@@ -657,7 +669,10 @@ export const probeClaudeWorkspaceSnapshot = Effect.fn("probeClaudeWorkspaceSnaps
     slashCommands: dedupeSlashCommands([
       COMPACT_SLASH_COMMAND,
       ...(capabilities?.slashCommands ?? machineSnapshot.slashCommands),
-    ]),
+    ]).filter(
+      (command) =>
+        !command.custom || !skillNames.has(`${SYNCED_SKILL_PREFIX}:${command.name.toLowerCase()}`),
+    ),
     slashCommandsPending: cwdExists && !capabilities,
   };
 });
