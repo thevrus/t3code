@@ -78,10 +78,12 @@ it("names each subscription and its own share once the provider is opened", asyn
     ]),
   );
   await screen.getByRole("button", { name: /Claude 2 accounts/ }).click();
-  await expect
-    .element(screen.getByRole("row", { name: /Claude Work.*Max 20x.*40%/ }))
-    .toBeVisible();
-  await expect.element(screen.getByRole("row", { name: /Claude Home.*Pro.*90%/ })).toBeVisible();
+  const limit = screen.getByRole("group", { name: "Session" });
+  await expect.element(limit.getByRole("img", { name: /^Claude Work: 40% left/ })).toBeVisible();
+  await expect.element(limit.getByRole("img", { name: /^Claude Home: 90% left/ })).toBeVisible();
+  const accounts = screen.getByRole("group", { name: "Accounts" });
+  await expect.element(accounts.getByText("Max 20x")).toBeVisible();
+  await expect.element(accounts.getByText("Pro")).toBeVisible();
 });
 
 it("shows whose limits a lone account's row holds", async () => {

@@ -13933,16 +13933,6 @@
   "8c3b343082874d71": "Se restablece ahora",
   "6f53b58a051a945b": ["Se restablece: ", ["day"]],
   "e5e8ba5c8b18773d": ["Se restablece en ", ["duration"]],
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " de ", ["total"], " cuentas tiene este límite"],
-        "other": [["count"], " de ", ["total"], " cuentas tienen este límite"]
-      }
-    ]
-  ],
   "07066556ad1bb4d7": [["label"], ": ", ["status"]],
   "a75e89e116de63d8": [
     [
@@ -14011,8 +14001,6 @@
   "1e7d5340da745268": "Necesita acceso al uso",
   "e5b72721f81ce828": "No se pudieron leer los límites",
   "6bbf019322d4310a": "Límite de 0 $",
-  "ac7a11b346b92d3d": "% usado por cuenta",
-  "61abe222e99c17c0": "% restante por cuenta",
   "1c4fb17381b71af7": ["No hay cuentas de Codex, Claude ni Grok. Se omitió: ", ["providers"], "."],
   "31b64d7c9c779760": "No se informó ninguna cuenta.",
   "0c5ec35d625d4aeb": [
@@ -14043,5 +14031,9 @@
     },
     " restante"
   ],
-  "2bebb2c9c65ced7b": "T3 Code no puede mostrar los límites de las conexiones de ChatGPT. Consulta tu uso en ChatGPT o usa un inicio de sesión con suscripción de Codex CLI para ver los límites aquí."
+  "2bebb2c9c65ced7b": "T3 Code no puede mostrar los límites de las conexiones de ChatGPT. Consulta tu uso en ChatGPT o usa un inicio de sesión con suscripción de Codex CLI para ver los límites aquí.",
+  "be93d64f75cc0009": "usado",
+  "6dfeed3b8aa0cb30": "restante",
+  "fc4d22d805be5987": "Cuenta",
+  "99dc2bc33b72657d": "Cuentas"
 }

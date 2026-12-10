@@ -22871,18 +22871,6 @@
   "1e7d5340da745268": "Needs usage access",
   "9f6fcdf9345deec2": "Allow",
   "e5b72721f81ce828": "Couldn't read limits",
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " of ", ["total"], " accounts has this limit"],
-        "other": [["count"], " of ", ["total"], " accounts have this limit"]
-      }
-    ]
-  ],
-  "ac7a11b346b92d3d": "% used by account",
-  "61abe222e99c17c0": "% left by account",
   "3a62826e09abb20d": [
     [
       "count",
@@ -22986,5 +22974,10 @@
     },
     " ",
     "left"
-  ]
+  ],
+  "aaece382549a115a": [["name"], ": ", ["used"], "% used"],
+  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% left"],
+  "99dc2bc33b72657d": "Accounts",
+  "8df7cab528d61531": "used",
+  "a00e74aaa421c524": "left"
 }

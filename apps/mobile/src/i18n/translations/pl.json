@@ -15010,18 +15010,6 @@
   "8c3b343082874d71": "Reset teraz",
   "6f53b58a051a945b": ["Reset: ", ["day"]],
   "e5e8ba5c8b18773d": ["Reset za ", ["duration"]],
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " z ", ["total"], " kont ma ten limit"],
-        "few": [["count"], " z ", ["total"], " kont mają ten limit"],
-        "many": [["count"], " z ", ["total"], " kont ma ten limit"],
-        "other": [["count"], " z ", ["total"], " kont ma ten limit"]
-      }
-    ]
-  ],
   "07066556ad1bb4d7": [["label"], ": ", ["status"]],
   "a75e89e116de63d8": [
     [
@@ -15102,8 +15090,6 @@
   "1e7d5340da745268": "Wymaga dostępu do użycia",
   "e5b72721f81ce828": "Nie udało się odczytać limitów",
   "6bbf019322d4310a": "Limit $0",
-  "ac7a11b346b92d3d": "% w użyciu według konta",
-  "61abe222e99c17c0": "% pozostało według konta",
   "1c4fb17381b71af7": ["Brak kont Codex, Claude i Grok. Pominięto: ", ["providers"], "."],
   "31b64d7c9c779760": "Nie zgłoszono żadnych kont.",
   "0c5ec35d625d4aeb": [
@@ -15134,5 +15120,9 @@
       ]
     }
   ],
-  "2bebb2c9c65ced7b": "T3 Code nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj."
+  "2bebb2c9c65ced7b": "T3 Code nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj.",
+  "be93d64f75cc0009": "wykorzystano",
+  "6dfeed3b8aa0cb30": "zostało",
+  "fc4d22d805be5987": "Konto",
+  "99dc2bc33b72657d": "Konta"
 }

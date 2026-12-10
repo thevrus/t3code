@@ -13975,16 +13975,6 @@
   "8c3b343082874d71": "Wird jetzt zurückgesetzt",
   "6f53b58a051a945b": ["Zurücksetzung: ", ["day"]],
   "e5e8ba5c8b18773d": ["Zurücksetzung in ", ["duration"]],
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " von ", ["total"], " Konten hat dieses Limit"],
-        "other": [["count"], " von ", ["total"], " Konten haben dieses Limit"]
-      }
-    ]
-  ],
   "07066556ad1bb4d7": [["label"], ": ", ["status"]],
   "a75e89e116de63d8": [
     [
@@ -14053,8 +14043,6 @@
   "1e7d5340da745268": "Nutzungszugriff erforderlich",
   "e5b72721f81ce828": "Limits konnten nicht gelesen werden",
   "6bbf019322d4310a": "0-$-Limit",
-  "ac7a11b346b92d3d": "% genutzt pro Konto",
-  "61abe222e99c17c0": "% übrig pro Konto",
   "1c4fb17381b71af7": [
     "Keine Codex-, Claude- oder Grok-Konten. Übersprungen: ",
     ["providers"],
@@ -14089,5 +14077,9 @@
     },
     " übrig"
   ],
-  "2bebb2c9c65ced7b": "T3 Code kann für ChatGPT-Verbindungen keine Limits anzeigen. Sieh dir deine Nutzung in ChatGPT an oder verwende ein Codex-CLI-Abo-Login, um die Limits hier zu sehen."
+  "2bebb2c9c65ced7b": "T3 Code kann für ChatGPT-Verbindungen keine Limits anzeigen. Sieh dir deine Nutzung in ChatGPT an oder verwende ein Codex-CLI-Abo-Login, um die Limits hier zu sehen.",
+  "be93d64f75cc0009": "verbraucht",
+  "6dfeed3b8aa0cb30": "übrig",
+  "fc4d22d805be5987": "Konto",
+  "99dc2bc33b72657d": "Konten"
 }

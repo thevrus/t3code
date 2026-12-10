@@ -13718,16 +13718,6 @@
   "8c3b343082874d71": "Resets now",
   "6f53b58a051a945b": ["Resets ", ["day"]],
   "e5e8ba5c8b18773d": ["Resets in ", ["duration"]],
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " of ", ["total"], " accounts has this limit"],
-        "other": [["count"], " of ", ["total"], " accounts have this limit"]
-      }
-    ]
-  ],
   "07066556ad1bb4d7": [["label"], ": ", ["status"]],
   "a75e89e116de63d8": [
     [
@@ -13796,8 +13786,6 @@
   "1e7d5340da745268": "Needs usage access",
   "e5b72721f81ce828": "Couldn't read limits",
   "6bbf019322d4310a": "$0 cap",
-  "ac7a11b346b92d3d": "% used by account",
-  "61abe222e99c17c0": "% left by account",
   "1c4fb17381b71af7": ["No Codex, Claude, or Grok accounts. Skipped ", ["providers"], "."],
   "31b64d7c9c779760": "No accounts reported.",
   "0c5ec35d625d4aeb": [
@@ -13830,5 +13818,9 @@
     " ",
     "left"
   ],
-  "2bebb2c9c65ced7b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here."
+  "2bebb2c9c65ced7b": "T3 Code cannot show limits for ChatGPT connections. View your usage in ChatGPT, or use a Codex CLI subscription login to see limits here.",
+  "be93d64f75cc0009": "used",
+  "6dfeed3b8aa0cb30": "left",
+  "fc4d22d805be5987": "Account",
+  "99dc2bc33b72657d": "Accounts"
 }

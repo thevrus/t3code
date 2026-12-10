@@ -10,6 +10,8 @@ import * as DateTime from "effect/DateTime";
 import { describe, expect, it } from "vite-plus/test";
 
 import {
+  accountWindowWarns,
+  limitLineOnTrack,
   type LimitAccount,
   type LimitIssueAccount,
   collectProviderUsageLimits,
@@ -1120,13 +1122,33 @@ describe("provider row summary", () => {
     };
     expect(describeLimitRow(pool, [needsAccess], now, () => null)).toMatchObject({
       detail: "3 accounts",
-      caption: "Session · +50% in 2h",
+      caption: "Session: +50% in 2h",
       limitNotes: [
         "Weekly · Fable: Every account is at its limit",
         "1 of 2 accounts has reached a limit",
       ],
       accountNotes: ["1 account needs usage access"],
     });
+  });
+
+  it("warns for an account that is out or will run out before its reset, once it has history", () => {
+    const warns = (usedPercent: number, hoursToReset: number) =>
+      accountWindowWarns(session(usedPercent, hoursToReset), now);
+    expect(warns(100, 2)).toBe(true);
+    expect(warns(80, 2)).toBe(true);
+    expect(warns(40, 2)).toBe(false);
+    // 2% of the window has passed.
+    expect(warns(20, 4.9)).toBe(false);
+  });
+
+  it("is not on track while one of the pooled accounts is out", () => {
+    const line = (used: readonly number[]) =>
+      summarize(
+        used.map((percent, index) => account(`${index}`, "claudeAgent", [session(percent, 1)])),
+      ).headline!;
+    expect(limitLineOnTrack(line([60, 10]))).toBe(true);
+    expect(line([100, 10]).window.onTrack).toBe(true);
+    expect(limitLineOnTrack(line([100, 10]))).toBe(false);
   });
 
   it("leads with the tightest limit that blocks every model and flags a spent model limit", () => {

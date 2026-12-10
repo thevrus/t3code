@@ -803,6 +803,9 @@ function compensatedSum(values: readonly number[]): number {
   return sum + correction;
 }
 
+/** A window that has barely started has too little history to project from. */
+const MIN_PACE_HISTORY = 0.1;
+
 function poolWindows(accounts: readonly LimitAccount[], now: number): readonly LimitPoolWindow[] {
   const byKey = new Map<string, LimitPoolMember[]>();
   for (const account of accounts) {
@@ -872,8 +875,7 @@ function poolWindows(accounts: readonly LimitAccount[], now: number): readonly L
       .sort((left, right) => left.at - right.at);
     const pace = meanElapsed === null ? null : paceOfShares(timedUsed, meanElapsed);
     const elapsedMs = timed.reduce((sum, t) => sum + t.elapsedMs * t.weight, 0) / timedWeight;
-    // A window that has barely started has too little history to project from.
-    const hasHistory = meanElapsed !== null && meanElapsed >= 0.1;
+    const hasHistory = meanElapsed !== null && meanElapsed >= MIN_PACE_HISTORY;
     const emptiesAt =
       pace === "ahead" && hasHistory && elapsedMs > 0 && usedPercent < 100 && timedUsed < 100
         ? now + ((100 - timedUsed) * elapsedMs) / timedUsed
@@ -943,6 +945,21 @@ export const limitLineKey = (line: LimitLine) => `${line.window.kind}:${line.win
 
 export const limitLineWarns = (line: LimitLine) =>
   line.lead !== null || line.window.remainingPercent === 0;
+
+/** A pool can be on track while one of its accounts is already out. */
+export const limitLineOnTrack = (line: LimitLine) =>
+  line.window.onTrack && line.window.members.every((member) => member.window.usedPercent < 100);
+
+/** An account's own limit is in trouble when it is spent, or will be before its window resets. */
+export function accountWindowWarns(window: ServerProviderUsageWindow, now: number): boolean {
+  if (window.usedPercent >= 100) return true;
+  const elapsed = elapsedShare(window, now);
+  return (
+    elapsed !== null &&
+    elapsed >= MIN_PACE_HISTORY &&
+    paceOfShares(window.usedPercent, elapsed) === "ahead"
+  );
+}
 
 export interface LimitSummary {
   readonly lines: readonly LimitLine[];

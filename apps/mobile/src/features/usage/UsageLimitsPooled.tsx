@@ -3,6 +3,7 @@ import { providerClients } from "@t3tools/client-runtime/provider-clients";
 import { usageAccessReadsLabel } from "@t3tools/client-runtime/state/usage-access";
 import { AuthProvidersManageScope, type EnvironmentId } from "@t3tools/contracts";
 import {
+  accountWindowWarns,
   CHATGPT_USAGE_URL,
   collectHttpQuotaSources,
   collectLimitAccounts,
@@ -14,8 +15,10 @@ import {
   type LimitIssueAccount,
   type LimitLine,
   limitLineKey,
+  limitLineOnTrack,
   limitLineWarns,
   type LimitPool,
+  type LimitPoolMember,
   type LimitSourceNotice,
   remainingPercent,
   usageLimitDisplayPercent,
@@ -23,7 +26,6 @@ import {
 import {
   describeLimitRow,
   formatResetsIn,
-  limitCoverageText,
   limitLeadText,
   limitTimingText,
 } from "@t3tools/shared/usageLimitsCopy";
@@ -265,43 +267,6 @@ function IssueState({
   );
 }
 
-function LimitDetail({
-  pool,
-  line,
-  now,
-}: {
-  readonly pool: LimitPool;
-  readonly line: LimitLine;
-  readonly now: number;
-}) {
-  const gt = useGT();
-  const m = useMessages();
-  const upcomingDay = useUpcomingDay(now);
-  const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
-  const remaining = line.window.remainingPercent;
-  const amount = showUsed
-    ? gt`${{ used: usageLimitDisplayPercent(remaining, true) }}% used`
-    : gt`${{ remaining }}% left`;
-  const lead = limitLeadText(line, m);
-  const coverage = limitCoverageText(line, pool, m);
-  return (
-    <View accessible className="gap-2">
-      <View className="flex-row flex-wrap items-baseline justify-between gap-x-3">
-        <Text className="text-sm font-t3-medium text-foreground">{line.label}</Text>
-        <Text className="text-sm tabular-nums text-foreground-muted">
-          {limitTimingText(line.timing, now, upcomingDay, m)}
-        </Text>
-      </View>
-      <Meter remaining={remaining} warn={limitLineWarns(line)} />
-      <Text className={cn("text-sm", lead ? "text-warning-foreground" : "text-foreground-muted")}>
-        {lead ? `${amount} · ${lead}` : amount}
-      </Text>
-      {coverage ? <Text className={NOTE}>{coverage}</Text> : null}
-      {line.description ? <Text className={NOTE}>{line.description}</Text> : null}
-    </View>
-  );
-}
-
 function accountWhere(account: LimitAccount, showEnvironments: boolean) {
   return [
     account.plan,
@@ -333,75 +298,146 @@ function AccountCredits({
   );
 }
 
-function AccountUsage({
+const BLOCK = "gap-4 border-t border-foreground/10 py-4";
+
+/** A titled block beside its accounts on a wide screen, above them on a phone. */
+function Block({
+  title,
+  wide,
+  children,
+}: {
+  readonly title: ReactNode;
+  readonly wide: boolean;
+  readonly children: ReactNode;
+}) {
+  return (
+    <View className={cn(BLOCK, wide && "flex-row gap-6")}>
+      <View className={wide ? "w-44" : undefined}>{title}</View>
+      <View className={cn("gap-4", wide && "min-w-0 flex-1 justify-center")}>{children}</View>
+    </View>
+  );
+}
+
+function AccountBar({
   account,
-  position,
-  lines,
+  window,
   fallbackName,
-  showEnvironments,
+  now,
+}: {
+  readonly account: LimitAccount;
+  readonly window: LimitPoolMember["window"];
+  readonly fallbackName: string;
+  readonly now: number;
+}) {
+  const m = useMessages();
+  const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
+  const name = account.displayName ?? fallbackName;
+  const remaining = remainingPercent(window);
+  const percent = usageLimitDisplayPercent(remaining, showUsed);
+  const warn = accountWindowWarns(window, now);
+  return (
+    <View
+      accessible
+      accessibilityLabel={[name, `${percent}%`, formatResetsIn(window, now, m)]
+        .filter(Boolean)
+        .join(", ")}
+      className="gap-1.5"
+    >
+      <View className="flex-row items-baseline gap-1.5">
+        <Text numberOfLines={1} className="min-w-0 shrink text-sm text-foreground">
+          {name}
+        </Text>
+        <Text
+          className={cn(
+            "text-sm font-t3-bold tabular-nums",
+            warn ? "text-warning-foreground" : "text-foreground",
+          )}
+        >
+          {percent}%
+        </Text>
+        <Text className={cn(NOTE, "ml-auto pl-1.5 tabular-nums")}>
+          {formatResetsIn(window, now, m, "refill")}
+        </Text>
+      </View>
+      <Meter remaining={remaining} warn={warn} />
+    </View>
+  );
+}
+
+/** A limit's pooled share with each account's own. */
+function LimitBlock({
+  line,
+  fallbackName,
+  alone,
   now,
   wide,
 }: {
-  readonly account: LimitAccount;
-  /** Its place in the pool, which every limit's columns follow. */
-  readonly position: number;
-  readonly lines: readonly LimitLine[];
+  readonly line: LimitLine;
   readonly fallbackName: string;
-  readonly showEnvironments: boolean;
+  /** The provider's only account, whose bar needs no name. */
+  readonly alone: boolean;
   readonly now: number;
   readonly wide: boolean;
 }) {
   const gt = useGT();
   const m = useMessages();
+  const upcomingDay = useUpcomingDay(now);
   const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
+  const { window } = line;
+  const warn = limitLineWarns(line);
+  const lead = limitLeadText(line, m);
+  const timing = limitTimingText(line.timing, now, upcomingDay, m);
   return (
-    <View className="gap-3 border-t border-foreground/10 pt-3">
-      <View className={wide ? "flex-row items-start justify-between gap-6" : "gap-2"}>
-        <View className={wide ? "min-w-0 flex-1" : undefined}>
-          <Who
-            displayName={account.displayName}
-            email={account.email}
-            fallback={fallbackName}
-            where={accountWhere(account, showEnvironments)}
-          />
+    <Block
+      wide={wide}
+      title={
+        <View accessible className="gap-1">
+          <Text className="text-sm font-t3-medium text-foreground">{line.label}</Text>
+          <View className="flex-row items-baseline gap-1.5">
+            <Text
+              className={cn(
+                "text-3xl font-t3-bold tabular-nums",
+                warn ? "text-warning-foreground" : "text-foreground",
+              )}
+            >
+              {usageLimitDisplayPercent(window.remainingPercent, showUsed)}%
+            </Text>
+            <Text className={NOTE}>
+              {showUsed
+                ? gt({ context: "consumed usage percentage" })`used`
+                : gt({ context: "remaining usage percentage" })`left`}
+            </Text>
+          </View>
+          {lead ? (
+            <Text className="text-sm text-warning-foreground">{lead}</Text>
+          ) : limitLineOnTrack(line) ? (
+            <Text className={NOTE}>{gt`On track`}</Text>
+          ) : null}
+          {timing ? <Text className={NOTE}>{timing}</Text> : null}
+          {line.description ? <Text className={NOTE}>{line.description}</Text> : null}
         </View>
-        <View className={wide ? "w-72 gap-1" : "gap-1"}>
-          {lines.map((line) => {
-            const window = line.window.columns[position]?.window;
-            const remaining = window ? remainingPercent(window) : null;
-            const resets =
-              window && window.usedPercent > 0 ? formatResetsIn(window, now, m, "in") : null;
-            return (
-              <View
-                key={limitLineKey(line)}
-                accessible
-                className="flex-row items-baseline justify-between gap-3"
-              >
-                <Text numberOfLines={1} className={cn(NOTE, "min-w-0 flex-1")}>
-                  {line.label}
-                </Text>
-                {resets ? (
-                  <Text className="text-xs tabular-nums text-foreground-muted">{resets}</Text>
-                ) : null}
-                <Text
-                  className={cn(
-                    "min-w-11 text-right text-sm tabular-nums",
-                    remaining ? "font-t3-medium text-foreground" : "text-foreground-muted",
-                  )}
-                >
-                  {remaining !== null
-                    ? `${usageLimitDisplayPercent(remaining, showUsed)}%`
-                    : line.window.kind === "monthly" && account.limits.zeroSpendCap
-                      ? gt`$0 cap`
-                      : "–"}
-                </Text>
-              </View>
-            );
-          })}
-        </View>
-      </View>
-      <AccountCredits account={account} now={now} />
-    </View>
+      }
+    >
+      {alone ? (
+        <Meter remaining={window.remainingPercent} warn={warn} />
+      ) : (
+        window.columns.map(({ account, window: reported }) =>
+          reported ? (
+            <AccountBar
+              key={account.key}
+              account={account}
+              window={reported}
+              fallbackName={fallbackName}
+              now={now}
+            />
+          ) : window.kind === "monthly" && account.limits.zeroSpendCap ? (
+            <Text key={account.key} numberOfLines={1} className={NOTE}>
+              {account.displayName ?? fallbackName} {gt`$0 cap`}
+            </Text>
+          ) : null,
+        )
+      )}
+    </Block>
   );
 }
 
@@ -475,7 +511,7 @@ function LimitRow({
         expanded={row.expandable ? expanded : null}
       />
       <Meter remaining={remaining} warn={warn} />
-      {row.caption || notes.length > 0 ? (
+      {!expanded && (row.caption || notes.length > 0) ? (
         <View className="gap-1">
           {row.caption ? (
             <Text
@@ -525,49 +561,52 @@ function LimitRow({
         {head}
       </Pressable>
       {expanded ? (
-        <View className="mx-4 gap-5 border-t border-foreground/10 pt-4 pb-5">
-          {only && (only.email || only.displayName) ? (
-            <Who
-              displayName={only.displayName}
-              email={only.email}
-              fallback={name}
-              where={accountWhere(only, showEnvironments)}
+        <View className="mx-4">
+          {lines.map((line) => (
+            <LimitBlock
+              key={limitLineKey(line)}
+              line={line}
+              fallbackName={name}
+              alone={only !== null}
+              now={now}
+              wide={wide}
             />
+          ))}
+          {row.zeroCapNote ? (
+            <View className={BLOCK}>
+              <Text className={NOTE}>{row.zeroCapNote}</Text>
+            </View>
           ) : null}
-          {row.showLines
-            ? lines.map((line) => (
-                <LimitDetail key={limitLineKey(line)} pool={pool} line={line} now={now} />
-              ))
-            : null}
-          {row.zeroCapNote ? <Text className={NOTE}>{row.zeroCapNote}</Text> : null}
           {row.externalLinks.map((link) => (
-            <View key={link.url} className="gap-2">
+            <View key={link.url} className={BLOCK}>
               <Text className={NOTE}>
                 {link.url === CHATGPT_USAGE_URL ? <ChatGptUsageNote /> : link.label}
               </Text>
               <ManageUsage url={link.url} />
             </View>
           ))}
-          {only ? <AccountCredits account={only} now={now} /> : null}
-          {row.multi ? (
-            <View className="gap-3">
-              <Text className="text-xs text-foreground-muted">
-                {showUsed ? gt`% used by account` : gt`% left by account`}
-              </Text>
-              {pool.accounts.map((account, position) => (
-                <AccountUsage
-                  key={account.key}
-                  account={account}
-                  position={position}
-                  lines={lines}
-                  fallbackName={name}
-                  showEnvironments={showEnvironments}
-                  now={now}
-                  wide={wide}
-                />
+          {!only || only.email || only.displayName || only.limits.resetCredits ? (
+            <Block
+              wide={wide}
+              title={
+                <Text className="text-sm font-t3-medium text-foreground">
+                  {only ? gt`Account` : gt`Accounts`}
+                </Text>
+              }
+            >
+              {pool.accounts.map((account) => (
+                <View key={account.key} className="gap-2">
+                  <Who
+                    displayName={account.displayName}
+                    email={account.email}
+                    fallback={name}
+                    where={accountWhere(account, showEnvironments)}
+                  />
+                  <AccountCredits account={account} now={now} />
+                </View>
               ))}
               {issues.map((issue) => (
-                <View key={issue.key} className="gap-2 border-t border-foreground/10 pt-3">
+                <View key={issue.key} className="gap-2">
                   <Who
                     displayName={issue.displayName}
                     email={issue.email}
@@ -577,7 +616,7 @@ function LimitRow({
                   <IssueState issue={issue} onRetry={onRetry} />
                 </View>
               ))}
-            </View>
+            </Block>
           ) : null}
         </View>
       ) : null}

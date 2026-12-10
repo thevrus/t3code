@@ -24805,20 +24805,6 @@
   "1e7d5340da745268": "Wymaga dostępu do użycia",
   "9f6fcdf9345deec2": "Zezwól",
   "e5b72721f81ce828": "Nie udało się odczytać limitów",
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " z ", ["total"], " kont ma ten limit"],
-        "few": [["count"], " z ", ["total"], " kont mają ten limit"],
-        "many": [["count"], " z ", ["total"], " kont ma ten limit"],
-        "other": [["count"], " z ", ["total"], " kont ma ten limit"]
-      }
-    ]
-  ],
-  "ac7a11b346b92d3d": "% w użyciu według konta",
-  "61abe222e99c17c0": "% pozostało według konta",
   "3a62826e09abb20d": [
     [
       "count",
@@ -24932,5 +24918,10 @@
         "%"
       ]
     }
-  ]
+  ],
+  "aaece382549a115a": [["name"], ": wykorzystano ", ["used"], "%"],
+  "06ec0d8964fa64d8": [["name"], ": zostało ", ["remaining"], "%"],
+  "99dc2bc33b72657d": "Konta",
+  "8df7cab528d61531": "wykorzystano",
+  "a00e74aaa421c524": "zostało"
 }

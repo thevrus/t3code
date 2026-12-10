@@ -217,29 +217,6 @@ export function limitTimingText(
 }
 
 /**
- * Which accounts have a limit that only some of them report.
- * @public
- */
-export function limitCoverageText(
-  line: LimitLine,
-  pool: LimitPool,
-  resolve: M = mFallback,
-): string | null {
-  if (!line.partial) return null;
-  const count = line.window.members.length;
-  const total = pool.accounts.length;
-  return resolve(
-    msg`${plural(
-      { count },
-      {
-        one: part`${{ count }} of ${{ total }} accounts has this limit`,
-        other: part`${{ count }} of ${{ total }} accounts have this limit`,
-      },
-    )}`,
-  );
-}
-
-/**
  * Everything a provider's row says, or null when no limit can lead it.
  * @public
  */
@@ -262,6 +239,15 @@ export function describeLimitRow(
   const lead = limitLeadText(headline, resolve);
   const onTrack = headline.window.onTrack && alerts.length === 0 && spentAccounts === 0;
   const untouched = !lead && headline.window.remainingPercent === 100;
+
+  const captionLabel = lines.length > 1 || multi ? headline.label : null;
+  const status = [
+    lead ?? (onTrack ? resolve(msg("On track")) : null),
+    limitTimingText(headline.timing, now, upcomingDay, resolve) ??
+      (untouched ? resolve(msg("Nothing used yet")) : null),
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   const limitNotes = alerts.map((alert) =>
     resolve(msg`${{ label: alert.label }}: ${{ status: limitLeadText(alert, resolve) }}`),
@@ -336,14 +322,10 @@ export function describeLimitRow(
             { one: part`${{ count }} account`, other: part`${{ count }} accounts` },
           )}`,
         ),
-    caption: [
-      lines.length > 1 || multi ? headline.label : null,
-      lead ?? (onTrack ? resolve(msg("On track")) : null),
-      limitTimingText(headline.timing, now, upcomingDay, resolve) ??
-        (untouched ? resolve(msg("Nothing used yet")) : null),
-    ]
-      .filter(Boolean)
-      .join(" · "),
+    caption:
+      captionLabel && status
+        ? resolve(msg`${{ label: captionLabel }}: ${{ status }}`)
+        : (captionLabel ?? status),
     /** Limits in trouble beside the headline. Two limits can share a label. */
     limitNotes: [...new Set(limitNotes)],
     accountNotes,
@@ -360,8 +342,6 @@ export function describeLimitRow(
             )}`,
           )
         : resolve(msg("Extra usage is capped at $0.")),
-    /** The row already says everything a lone plain limit would repeat. */
-    showLines: lines.length > 1 || headline.partial || headline.description !== undefined,
   };
 }
 

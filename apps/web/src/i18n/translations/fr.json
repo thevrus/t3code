@@ -23279,18 +23279,6 @@
   "1e7d5340da745268": "Accès à l'utilisation requis",
   "9f6fcdf9345deec2": "Autoriser",
   "e5b72721f81ce828": "Impossible de lire les limites",
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " compte sur ", ["total"], " a cette limite"],
-        "other": [["count"], " comptes sur ", ["total"], " ont cette limite"]
-      }
-    ]
-  ],
-  "ac7a11b346b92d3d": "% utilisé par compte",
-  "61abe222e99c17c0": "% restant par compte",
   "3a62826e09abb20d": [
     [
       "count",
@@ -23392,5 +23380,10 @@
       ]
     },
     " restant"
-  ]
+  ],
+  "aaece382549a115a": [["name"], " : ", ["used"], " % utilisé"],
+  "06ec0d8964fa64d8": [["name"], " : ", ["remaining"], " % restant"],
+  "99dc2bc33b72657d": "Comptes",
+  "8df7cab528d61531": "utilisés",
+  "a00e74aaa421c524": "restant"
 }

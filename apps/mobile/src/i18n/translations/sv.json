@@ -13783,16 +13783,6 @@
   "8c3b343082874d71": "Återställs nu",
   "6f53b58a051a945b": ["Återställs ", ["day"]],
   "e5e8ba5c8b18773d": ["Återställs om ", ["duration"]],
-  "6909e1d29bfd09a7": [
-    [
-      "count",
-      "plural",
-      {
-        "one": [["count"], " av ", ["total"], " konton har den här gränsen"],
-        "other": [["count"], " av ", ["total"], " konton har den här gränsen"]
-      }
-    ]
-  ],
   "07066556ad1bb4d7": [["label"], ": ", ["status"]],
   "a75e89e116de63d8": [
     [
@@ -13861,8 +13851,6 @@
   "1e7d5340da745268": "Behöver åtkomst till användning",
   "e5b72721f81ce828": "Det gick inte att läsa gränserna",
   "6bbf019322d4310a": "Tak på 0 $",
-  "ac7a11b346b92d3d": "% använt per konto",
-  "61abe222e99c17c0": "% kvar per konto",
   "1c4fb17381b71af7": [
     "Inga Codex-, Claude- eller Grok-konton. Hoppade över: ",
     ["providers"],
@@ -13897,5 +13885,9 @@
     },
     " kvar"
   ],
-  "2bebb2c9c65ced7b": "T3 Code kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här."
+  "2bebb2c9c65ced7b": "T3 Code kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
+  "be93d64f75cc0009": "använt",
+  "6dfeed3b8aa0cb30": "kvar",
+  "fc4d22d805be5987": "Konto",
+  "99dc2bc33b72657d": "Konton"
 }

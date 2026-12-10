@@ -1,5 +1,6 @@
 import { AuthProvidersManageScope } from "@t3tools/contracts";
 import {
+  accountWindowWarns,
   CHATGPT_USAGE_URL,
   collectHttpQuotaSources,
   collectLimitAccounts,
@@ -11,28 +12,30 @@ import {
   type LimitIssueAccount,
   type LimitLine,
   type LimitPool,
+  type LimitPoolMember,
   limitLineKey,
+  limitLineOnTrack,
   limitLineWarns,
   type LimitSourceNotice,
+  paceRemainingPercent,
   remainingPercent,
   usageLimitDisplayPercent,
 } from "@t3tools/shared/usageLimits";
 import {
   describeLimitRow,
   formatResetsIn,
-  limitCoverageText,
   limitLeadText,
   limitTimingText,
 } from "@t3tools/shared/usageLimitsCopy";
 import { T, Var, useGT, useMessages } from "gt-react";
 import { ChevronDownIcon, ExternalLinkIcon, ServerIcon } from "lucide-react";
-import { Fragment, type ReactNode, useState } from "react";
+import { type CSSProperties, type ReactNode, useState } from "react";
 
 import { useClientSettings, usePrimarySettings } from "../../hooks/useSettings";
 import { useFormattingLocale } from "../../i18n/I18nProvider";
 import { ensureLocalApi } from "../../localApi";
 import { cn } from "../../lib/utils";
-import { formatUpcomingDay } from "../../timestampFormat";
+import { formatUpcomingDay, formatUpcomingTimestamp } from "../../timestampFormat";
 import { useComposerDraftStore } from "../../composerDraftStore";
 import { useQuietThreadShell } from "../../state/entities";
 import { useEnvironmentScope } from "../../state/session";
@@ -42,6 +45,7 @@ import { providerClients } from "../settings/providerDriverMeta";
 import { RedactedSensitiveText } from "../settings/RedactedSensitiveText";
 import { Button } from "../ui/button";
 import { Collapsible, CollapsiblePanel, CollapsibleTrigger } from "../ui/collapsible";
+import { SharedTooltipTrigger } from "../ui/shared-tooltip";
 import { UsageAccessDialog } from "./UsageAccessDialog";
 import { ResetCredits } from "./UsageLimits";
 
@@ -54,31 +58,20 @@ function useUpcomingDay(now: number) {
 const ROW =
   "grid w-full grid-cols-[minmax(0,1fr)_auto_1rem] items-center gap-x-3 gap-y-2 py-4 text-start";
 const NOTE = "flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-muted-foreground";
-const NARROW_CELL = "@max-[30rem]:block @max-[30rem]:p-0 @max-[30rem]:text-start";
-const FIRST_CELL = cn(
-  "max-w-64 min-w-36 py-2 text-start align-top font-normal whitespace-normal",
-  NARROW_CELL,
-  "@max-[30rem]:max-w-none @max-[30rem]:basis-full",
-);
-const CELL = cn(
-  "py-2 ps-3.5 text-end align-top font-normal whitespace-nowrap",
-  NARROW_CELL,
-  "@max-[30rem]:before:me-1 @max-[30rem]:before:text-muted-foreground @max-[30rem]:before:content-[attr(data-label)]",
-);
+const CARD =
+  "grid items-center gap-x-6 gap-y-4 rounded-lg border border-border/60 p-4 @min-[36rem]:grid-cols-[11rem_minmax(0,1fr)]";
 
 function Meter({
   remaining,
   label,
   warn,
   decorative = false,
-  className,
 }: {
   readonly remaining: number;
   /** The surrounding row already says the percentage. */
   readonly decorative?: boolean;
   readonly label: string;
   readonly warn: boolean;
-  readonly className?: string;
 }) {
   const gt = useGT();
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
@@ -95,7 +88,7 @@ function Meter({
           ? gt`${{ label }}: ${{ used: percent }}% used`
           : gt`${{ label }}: ${{ remaining }}% left`
       }
-      className={cn("block overflow-hidden rounded-full bg-foreground/10", className)}
+      className="block h-1.5 w-full overflow-hidden rounded-full bg-foreground/10"
     >
       <span
         className={cn("block h-full rounded-full", warn ? "bg-warning" : "bg-foreground/70")}
@@ -281,54 +274,6 @@ function ExternalUsageButton({ url }: { readonly url: string }) {
   );
 }
 
-function LimitDetail({
-  pool,
-  line,
-  now,
-}: {
-  readonly pool: LimitPool;
-  readonly line: LimitLine;
-  readonly now: number;
-}) {
-  const gt = useGT();
-  const m = useMessages();
-  const upcomingDay = useUpcomingDay(now);
-  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
-  const remaining = line.window.remainingPercent;
-  const amount = showUsed
-    ? gt`${{ used: usageLimitDisplayPercent(remaining, true) }}% used`
-    : gt`${{ remaining }}% left`;
-  const lead = limitLeadText(line, m);
-  const coverage = limitCoverageText(line, pool, m);
-  return (
-    <div className="flex flex-col gap-2">
-      <div className="flex items-baseline justify-between gap-3">
-        <span className="min-w-0 text-sm font-medium break-words text-foreground">
-          {line.label}
-        </span>
-        <span className="shrink-0 text-xs text-muted-foreground">
-          {limitTimingText(line.timing, now, upcomingDay, m)}
-        </span>
-      </div>
-      <Meter
-        remaining={remaining}
-        label={line.label}
-        warn={limitLineWarns(line)}
-        className="h-1.5"
-      />
-      <div className="flex flex-wrap justify-between gap-x-3 gap-y-0.5 text-xs text-muted-foreground">
-        <span className={lead ? "text-warning-foreground" : undefined}>
-          {lead ? `${amount} · ${lead}` : amount}
-        </span>
-        {coverage ? <span>{coverage}</span> : null}
-      </div>
-      {line.description ? (
-        <p className="text-xs text-muted-foreground">{line.description}</p>
-      ) : null}
-    </div>
-  );
-}
-
 function accountWhere(account: LimitAccount, showEnvironments: boolean): string {
   return [
     account.plan,
@@ -360,12 +305,186 @@ function AccountCredits({
   );
 }
 
-const TABLE_ROW =
-  "@max-[30rem]:flex @max-[30rem]:flex-wrap @max-[30rem]:gap-x-3.5 @max-[30rem]:gap-y-1";
+/** One column per account in a wide panel, wrapping past three; one per line in a narrow one. */
+function AccountColumns({
+  count,
+  className,
+  children,
+}: {
+  readonly count: number;
+  readonly className: string;
+  readonly children: ReactNode;
+}) {
+  return (
+    <div
+      className={cn(
+        "grid gap-x-6 @min-[36rem]:grid-cols-[repeat(var(--account-columns),minmax(0,1fr))]",
+        className,
+      )}
+      style={{ "--account-columns": count === 4 ? 2 : Math.min(count, 3) } as CSSProperties}
+    >
+      {children}
+    </div>
+  );
+}
 
-function AccountsTable({
-  pool,
-  lines,
+function AccountBar({
+  account,
+  window,
+  fallbackName,
+  now,
+}: {
+  readonly account: LimitAccount;
+  readonly window: LimitPoolMember["window"];
+  readonly fallbackName: string;
+  readonly now: number;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
+  const timestampFormat = usePrimarySettings((settings) => settings.timestampFormat);
+  const name = account.displayName ?? fallbackName;
+  const remaining = remainingPercent(window);
+  const percent = usageLimitDisplayPercent(remaining, showUsed);
+  const timeLeft = paceRemainingPercent(window, now);
+  const windowLeft = timeLeft === null ? null : gt`${{ timeLeft }}% of the window left`;
+  const resetsAt = window.resetsAt
+    ? formatUpcomingTimestamp(window.resetsAt, timestampFormat, now, undefined, m)
+    : null;
+  const warn = accountWindowWarns(window, now);
+  const bar = (
+    <div
+      role="img"
+      aria-label={[
+        showUsed
+          ? gt`${{ name }}: ${{ used: percent }}% used`
+          : gt`${{ name }}: ${{ remaining }}% left`,
+        formatResetsIn(window, now, m),
+        windowLeft,
+      ]
+        .filter(Boolean)
+        .join(", ")}
+      tabIndex={windowLeft || resetsAt ? 0 : undefined}
+      className="-m-1 flex min-w-0 cursor-default flex-col gap-1.5 rounded-md p-1 text-xs outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset"
+    >
+      <span className="flex items-baseline gap-1.5">
+        <span className="min-w-0 truncate text-foreground">{name}</span>
+        <span
+          className={cn(
+            "shrink-0 font-semibold",
+            warn ? "text-warning-foreground" : "text-foreground",
+          )}
+        >
+          {percent}%
+        </span>
+        <span className="ms-auto shrink-0 ps-1.5 text-muted-foreground">
+          {formatResetsIn(window, now, m, "refill")}
+        </span>
+      </span>
+      <Meter remaining={remaining} label={name} warn={warn} decorative />
+    </div>
+  );
+  if (!windowLeft && !resetsAt) return bar;
+  return (
+    <SharedTooltipTrigger
+      render={bar}
+      label={
+        <div className="flex flex-col gap-0.5">
+          {resetsAt ? <span className="text-foreground">{gt`Resets ${{ resetsAt }}`}</span> : null}
+          {windowLeft ? <span className="text-muted-foreground">{windowLeft}</span> : null}
+        </div>
+      }
+    />
+  );
+}
+
+/** A limit's pooled share beside each account's own. */
+function LimitCard({
+  line,
+  fallbackName,
+  alone,
+  now,
+}: {
+  readonly line: LimitLine;
+  readonly fallbackName: string;
+  /** The provider's only account, whose bar needs no name. */
+  readonly alone: boolean;
+  readonly now: number;
+}) {
+  const gt = useGT();
+  const m = useMessages();
+  const upcomingDay = useUpcomingDay(now);
+  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
+  const { window } = line;
+  const lead = limitLeadText(line, m);
+  const warn = limitLineWarns(line);
+  const timing = limitTimingText(line.timing, now, upcomingDay, m);
+  return (
+    <div role="group" aria-label={line.label} className={CARD}>
+      <div className="flex min-w-0 flex-col gap-1">
+        <span className="text-sm font-medium break-words text-foreground">{line.label}</span>
+        <span className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
+          <span
+            className={cn(
+              "text-3xl font-semibold tracking-tight",
+              warn ? "text-warning-foreground" : "text-foreground",
+            )}
+          >
+            {usageLimitDisplayPercent(window.remainingPercent, showUsed)}%
+          </span>
+          {showUsed ? (
+            <T context="consumed usage percentage">used</T>
+          ) : (
+            <T context="remaining usage percentage">left</T>
+          )}
+        </span>
+        {lead ? (
+          <span className="text-xs text-warning-foreground">{lead}</span>
+        ) : limitLineOnTrack(line) ? (
+          <span className="text-xs text-muted-foreground">{gt`On track`}</span>
+        ) : null}
+        {timing ? <span className="text-xs text-muted-foreground">{timing}</span> : null}
+      </div>
+      {alone ? (
+        <Meter remaining={window.remainingPercent} label={line.label} warn={warn} />
+      ) : (
+        <AccountColumns count={window.columns.length} className="gap-y-4">
+          {window.columns.map((member) =>
+            member.window ? (
+              <AccountBar
+                key={member.account.key}
+                account={member.account}
+                window={member.window}
+                fallbackName={fallbackName}
+                now={now}
+              />
+            ) : window.kind === "monthly" && member.account.limits.zeroSpendCap ? (
+              <div
+                key={member.account.key}
+                className="flex min-w-0 gap-1.5 text-xs text-muted-foreground"
+              >
+                <span className="min-w-0 truncate">
+                  {member.account.displayName ?? fallbackName}
+                </span>
+                <span className="shrink-0">{gt`$0 cap`}</span>
+              </div>
+            ) : (
+              // Holds the account's column so its bars line up from limit to limit.
+              <div key={member.account.key} aria-hidden className="@max-[36rem]:hidden" />
+            ),
+          )}
+        </AccountColumns>
+      )}
+      {line.description ? (
+        <p className="col-span-full text-xs text-muted-foreground">{line.description}</p>
+      ) : null}
+    </div>
+  );
+}
+
+/** Whose login each bar is, plus the accounts that have no bars. */
+function AccountsCard({
+  accounts,
   issues,
   fallbackName,
   showEnvironments,
@@ -373,8 +492,7 @@ function AccountsTable({
   onAllow,
   onRetry,
 }: {
-  readonly pool: LimitPool;
-  readonly lines: readonly LimitLine[];
+  readonly accounts: readonly LimitAccount[];
   readonly issues: readonly LimitIssueAccount[];
   readonly fallbackName: string;
   readonly showEnvironments: boolean;
@@ -383,101 +501,38 @@ function AccountsTable({
   readonly onRetry: () => void;
 }) {
   const gt = useGT();
-  const m = useMessages();
-  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
-  const rowClass = cn("border-t border-border @max-[30rem]:py-2.5", TABLE_ROW);
+  const title = accounts.length + issues.length > 1 ? gt`Accounts` : gt`Account`;
   return (
-    <div className="overflow-x-auto @max-[30rem]:overflow-visible">
-      <table className="w-full min-w-max border-collapse text-xs @max-[30rem]:block @max-[30rem]:min-w-0">
-        <thead className="text-muted-foreground @max-[30rem]:hidden">
-          <tr>
-            <th className={cn(FIRST_CELL, "pt-0")}>
-              {showUsed ? gt`% used by account` : gt`% left by account`}
-            </th>
-            {lines.map((line) => (
-              <th key={limitLineKey(line)} className={cn(CELL, "pt-0")}>
-                {line.label}
-              </th>
-            ))}
-          </tr>
-        </thead>
-        <tbody className="@max-[30rem]:block">
-          {pool.accounts.map((account, position) => {
-            const hasCredits = Boolean(account.redeem && account.limits.resetCredits);
-            return (
-              <Fragment key={account.key}>
-                <tr className={cn(rowClass, hasCredits && "@max-[30rem]:pb-0")}>
-                  <th scope="row" className={FIRST_CELL}>
-                    <Who
-                      displayName={account.displayName}
-                      email={account.email}
-                      fallback={fallbackName}
-                      where={accountWhere(account, showEnvironments)}
-                    />
-                  </th>
-                  {lines.map((line) => {
-                    // A pool window's columns follow the pool's account order.
-                    const window = line.window.columns[position]?.window;
-                    const remaining = window ? remainingPercent(window) : null;
-                    const resets =
-                      window && window.usedPercent > 0
-                        ? formatResetsIn(window, now, m, "in")
-                        : null;
-                    return (
-                      <td
-                        key={limitLineKey(line)}
-                        data-label={line.label}
-                        className={cn(
-                          CELL,
-                          remaining ? "text-foreground" : "text-muted-foreground",
-                        )}
-                      >
-                        {remaining !== null
-                          ? `${usageLimitDisplayPercent(remaining, showUsed)}%`
-                          : line.window.kind === "monthly" && account.limits.zeroSpendCap
-                            ? gt`$0 cap`
-                            : "–"}
-                        {resets ? (
-                          <span className="block text-2xs text-muted-foreground @max-[30rem]:ms-1 @max-[30rem]:inline">
-                            {resets}
-                          </span>
-                        ) : null}
-                      </td>
-                    );
-                  })}
-                </tr>
-                {hasCredits ? (
-                  <tr className={TABLE_ROW}>
-                    <td colSpan={lines.length + 1} className="p-0 @max-[30rem]:block">
-                      <div className="pb-2 empty:hidden @max-[30rem]:pt-1 @max-[30rem]:pb-2.5">
-                        <AccountCredits account={account} now={now} />
-                      </div>
-                    </td>
-                  </tr>
-                ) : null}
-              </Fragment>
-            );
-          })}
-          {issues.map((issue) => (
-            <tr key={issue.key} className={rowClass}>
-              <th scope="row" className={FIRST_CELL}>
-                <Who
-                  displayName={issue.displayName}
-                  email={issue.email}
-                  fallback={fallbackName}
-                  where={issue.where}
-                />
-              </th>
-              <td colSpan={lines.length} className={cn(CELL, "text-start text-muted-foreground")}>
-                {/* A long note wraps instead of widening the table. */}
-                <span className={cn(NOTE, "@min-[30rem]:w-0 @min-[30rem]:min-w-full")}>
-                  <IssueState issue={issue} onAllow={onAllow} onRetry={onRetry} />
-                </span>
-              </td>
-            </tr>
+    <div role="group" aria-label={title} className={cn(CARD, "items-start")}>
+      <span className="text-sm font-medium text-foreground">{title}</span>
+      <div className="flex min-w-0 flex-col gap-3">
+        <AccountColumns count={accounts.length} className="gap-y-3">
+          {accounts.map((account) => (
+            <div key={account.key} className="flex min-w-0 flex-col gap-1.5">
+              <Who
+                displayName={account.displayName}
+                email={account.email}
+                fallback={fallbackName}
+                where={accountWhere(account, showEnvironments)}
+              />
+              <AccountCredits account={account} now={now} />
+            </div>
           ))}
-        </tbody>
-      </table>
+        </AccountColumns>
+        {issues.map((issue) => (
+          <div key={issue.key} className="flex min-w-0 flex-col gap-1.5">
+            <Who
+              displayName={issue.displayName}
+              email={issue.email}
+              fallback={fallbackName}
+              where={issue.where}
+            />
+            <span className={NOTE}>
+              <IssueState issue={issue} onAllow={onAllow} onRetry={onRetry} />
+            </span>
+          </div>
+        ))}
+      </div>
     </div>
   );
 }
@@ -557,17 +612,13 @@ function LimitRow({
           className="size-4 text-muted-foreground transition-[rotate,color] duration-200 motion-reduce:transition-none"
         />
       ) : null}
-      <Meter
-        remaining={remaining}
-        label={headline.label}
-        warn={warn}
-        decorative
-        className="col-span-full h-1.5"
-      />
+      <span className="col-span-full">
+        <Meter remaining={remaining} label={headline.label} warn={warn} decorative />
+      </span>
       {caption ? (
         <span
           className={cn(
-            "col-span-full text-xs",
+            "col-span-full text-xs in-data-panel-open:hidden",
             warn ? "text-warning-foreground" : "text-muted-foreground",
           )}
         >
@@ -578,7 +629,7 @@ function LimitRow({
         <span
           key={note}
           className={cn(
-            "col-span-full -mt-1 text-xs",
+            "col-span-full -mt-1 text-xs in-data-panel-open:hidden",
             row.limitNotes.includes(note) ? "text-warning-foreground" : "text-muted-foreground",
           )}
         >
@@ -608,20 +659,16 @@ function LimitRow({
           {head}
         </CollapsibleTrigger>
         <CollapsiblePanel>
-          <div className="@container mb-4 flex flex-col gap-4 rounded-lg bg-foreground/4 p-4">
-            {only && (only.email || only.displayName) ? (
-              <Who
-                displayName={only.displayName}
-                email={only.email}
-                fallback={name}
-                where={accountWhere({ ...only, plan: undefined }, showEnvironments)}
+          <div className="@container mb-4 flex flex-col gap-2.5">
+            {lines.map((line) => (
+              <LimitCard
+                key={limitLineKey(line)}
+                line={line}
+                fallbackName={name}
+                alone={only !== null}
+                now={now}
               />
-            ) : null}
-            {row.showLines
-              ? lines.map((line) => (
-                  <LimitDetail key={limitLineKey(line)} pool={pool} line={line} now={now} />
-                ))
-              : null}
+            ))}
             {row.zeroCapNote ? <p className={NOTE}>{row.zeroCapNote}</p> : null}
             {row.externalLinks.map((link) => (
               <div key={link.url} className={NOTE}>
@@ -631,11 +678,9 @@ function LimitRow({
                 <ExternalUsageButton url={link.url} />
               </div>
             ))}
-            {only ? <AccountCredits account={only} now={now} /> : null}
-            {row.multi ? (
-              <AccountsTable
-                pool={pool}
-                lines={lines}
+            {!only || only.email || only.displayName || only.limits.resetCredits ? (
+              <AccountsCard
+                accounts={pool.accounts}
                 issues={issues}
                 fallbackName={name}
                 showEnvironments={showEnvironments}
