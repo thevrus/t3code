@@ -15,6 +15,7 @@ import {
   type LimitPool,
   type LimitPresentations,
   limitLineWarns,
+  limitPlanName,
   limitRowDetails,
   providersWithLimits,
   type ResetCreditChoice,
@@ -314,7 +315,9 @@ export function describeLimitRow(
     warn: limitLineWarns(headline),
     /** The plan of a lone account, or how many accounts there are. */
     detail: only
-      ? (only.plan ?? null)
+      ? only.plan
+        ? limitPlanName(only.plan)
+        : null
       : resolve(
           msg`${plural(
             { count },

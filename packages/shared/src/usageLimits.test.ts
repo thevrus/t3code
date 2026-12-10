@@ -12,6 +12,7 @@ import { describe, expect, it } from "vite-plus/test";
 import {
   accountWindowWarns,
   limitAccountNames,
+  limitPlanName,
   limitLineOnTrack,
   type LimitAccount,
   type LimitIssueAccount,
@@ -1153,6 +1154,13 @@ describe("provider row summary", () => {
     expect(names(null, "Work", null)).toEqual(["Claude 1", "Work", "Claude 2"]);
     expect(names("MT", "MT")).toEqual(["MT 1", "MT 2"]);
     expect(names("Claude 2", null, null)).toEqual(["Claude 2", "Claude 1", "Claude 3"]);
+  });
+
+  it("drops the provider from a plan name only when a plan remains", () => {
+    expect(limitPlanName("Claude Max Subscription")).toBe("Max");
+    expect(limitPlanName("ChatGPT Pro 200 Subscription")).toBe("Pro 200");
+    expect(limitPlanName("ChatGPT Subscription")).toBe("ChatGPT Subscription");
+    expect(limitPlanName("Claude API Key")).toBe("Claude API Key");
   });
 
   it("is not on track while one of the pooled accounts is out", () => {

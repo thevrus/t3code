@@ -950,6 +950,14 @@ export const limitLineWarns = (line: LimitLine) =>
 export const limitLineOnTrack = (line: LimitLine) =>
   line.window.onTrack && line.window.members.every((member) => member.window.usedPercent < 100);
 
+/** "Claude Max Subscription" under a Claude heading only needs to say "Max". */
+export const limitPlanName = (plan: string) =>
+  plan.replace(/^(?:Claude|ChatGPT) (.+) Subscription$/, "$1");
+
+/** An account the user can unblock, or should know is missing from the numbers. */
+export const limitIssueNeedsAttention = (issue: LimitIssueAccount) =>
+  issue.state === "needsAccess" || issue.state === "failed";
+
 /**
  * What to call each account beside its siblings. Accounts that share a name, or have none, are
  * numbered, because their emails are hidden until asked for.

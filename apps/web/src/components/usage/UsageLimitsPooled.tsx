@@ -10,6 +10,8 @@ import {
   httpQuotaPool,
   type LimitAccount,
   limitAccountNames,
+  limitIssueNeedsAttention,
+  limitPlanName,
   type LimitIssueAccount,
   type LimitLine,
   type LimitPool,
@@ -288,7 +290,7 @@ function ExternalUsageButton({ url }: { readonly url: string }) {
 
 function accountWhere(account: LimitAccount, showEnvironments: boolean): string {
   return [
-    account.plan,
+    account.plan ? limitPlanName(account.plan) : null,
     account.sourceLabel,
     showEnvironments
       ? account.environments.map((environment) => environment.label).join(", ")
@@ -487,6 +489,7 @@ function AccountsCard({
   accounts,
   issues,
   names,
+  alone,
   showEnvironments,
   now,
   onAllow,
@@ -495,13 +498,13 @@ function AccountsCard({
   readonly accounts: readonly LimitAccount[];
   readonly issues: readonly LimitIssueAccount[];
   readonly names: ReadonlyMap<string, string>;
+  readonly alone: boolean;
   readonly showEnvironments: boolean;
   readonly now: number;
   readonly onAllow: (issue: LimitIssueAccount) => void;
   readonly onRetry: () => void;
 }) {
   const gt = useGT();
-  const alone = accounts.length + issues.length === 1;
   const title = alone ? gt`Account` : gt`Accounts`;
   return (
     <div role="group" aria-label={title} className={cn(CARD, "items-start")}>
@@ -666,6 +669,19 @@ function LimitRow({
         </CollapsibleTrigger>
         <CollapsiblePanel>
           <div className="@container mb-4 flex flex-col gap-2.5">
+            {issues.filter(limitIssueNeedsAttention).map((issue) => (
+              <div key={issue.key} role="group" aria-label={names.get(issue.key)!} className={CARD}>
+                <Who
+                  displayName={names.get(issue.key)!}
+                  email={issue.email}
+                  fallback={name}
+                  where={issue.where}
+                />
+                <span className={NOTE}>
+                  <IssueState issue={issue} onAllow={onAllow} onRetry={onRetry} />
+                </span>
+              </div>
+            ))}
             {lines.map((line) => (
               <LimitCard
                 key={limitLineKey(line)}
@@ -690,8 +706,9 @@ function LimitRow({
             (only.redeem && only.limits.resetCredits) ? (
               <AccountsCard
                 accounts={pool.accounts}
-                issues={issues}
+                issues={issues.filter((issue) => !limitIssueNeedsAttention(issue))}
                 names={names}
+                alone={only !== null}
                 showEnvironments={showEnvironments}
                 now={now}
                 onAllow={onAllow}

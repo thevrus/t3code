@@ -13,6 +13,8 @@ import {
   httpQuotaPool,
   type LimitAccount,
   limitAccountNames,
+  limitIssueNeedsAttention,
+  limitPlanName,
   type LimitIssueAccount,
   type LimitLine,
   limitLineKey,
@@ -280,7 +282,7 @@ function IssueState({
 
 function accountWhere(account: LimitAccount, showEnvironments: boolean) {
   return [
-    account.plan,
+    account.plan ? limitPlanName(account.plan) : null,
     account.sourceLabel,
     showEnvironments
       ? account.environments.map((environment) => environment.label).join(", ")
@@ -572,6 +574,22 @@ function LimitRow({
       </Pressable>
       {expanded ? (
         <View className="mx-4">
+          {issues.filter(limitIssueNeedsAttention).map((issue) => (
+            <Block
+              key={issue.key}
+              wide={wide}
+              title={
+                <Who
+                  displayName={names.get(issue.key)!}
+                  email={issue.email}
+                  fallback={name}
+                  where={issue.where}
+                />
+              }
+            >
+              <IssueState issue={issue} onRetry={onRetry} />
+            </Block>
+          ))}
           {lines.map((line) => (
             <LimitBlock
               key={limitLineKey(line)}
@@ -619,17 +637,19 @@ function LimitRow({
                   <AccountCredits account={account} now={now} />
                 </View>
               ))}
-              {issues.map((issue) => (
-                <View key={issue.key} className="gap-2">
-                  <Who
-                    displayName={names.get(issue.key)!}
-                    email={issue.email}
-                    fallback={name}
-                    where={issue.where}
-                  />
-                  <IssueState issue={issue} onRetry={onRetry} />
-                </View>
-              ))}
+              {issues
+                .filter((issue) => !limitIssueNeedsAttention(issue))
+                .map((issue) => (
+                  <View key={issue.key} className="gap-2">
+                    <Who
+                      displayName={names.get(issue.key)!}
+                      email={issue.email}
+                      fallback={name}
+                      where={issue.where}
+                    />
+                    <IssueState issue={issue} onRetry={onRetry} />
+                  </View>
+                ))}
             </Block>
           ) : null}
         </View>

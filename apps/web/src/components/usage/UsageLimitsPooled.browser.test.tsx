@@ -114,6 +114,28 @@ it("tells unnamed accounts apart when only one of them has a limit", async () =>
     .toBeVisible();
 });
 
+it("puts an account that needs access above the limits, and only there", async () => {
+  await using screen = await render(
+    limits([
+      claude("Claude Work", "work@example.com", "Claude Max Subscription", {
+        windows: [session(60)],
+      }),
+      claude("Claude Home", "home@example.com", "Pro", { needsUsageAccess: true }),
+    ]),
+  );
+  await screen.getByRole("button", { name: /Claude 2 accounts/ }).click();
+  await expect.element(screen.getByRole("button", { name: "Allow" })).toBeVisible();
+  expect(
+    screen
+      .getByRole("group")
+      .elements()
+      .map((group) => group.getAttribute("aria-label")),
+  ).toEqual(["Claude Home", "Session", "Accounts"]);
+  const accounts = screen.getByRole("group", { name: "Accounts" });
+  await expect.element(accounts.getByText("Max", { exact: true })).toBeVisible();
+  await expect.element(accounts.getByText("Claude Home")).not.toBeInTheDocument();
+});
+
 it("shows whose limits a lone account's row holds", async () => {
   await using screen = await render(
     limits([claude("Claude Work", "work@example.com", "Max 20x", { windows: [session(60)] })]),
