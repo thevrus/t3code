@@ -9,6 +9,7 @@ import {
   collectLimitSourceNotices,
   httpQuotaPool,
   type LimitAccount,
+  limitAccountNames,
   type LimitIssueAccount,
   type LimitLine,
   type LimitPool,
@@ -98,6 +99,31 @@ function Meter({
   );
 }
 
+function ShareText({
+  percent,
+  className,
+}: {
+  readonly percent: number;
+  readonly className: string;
+}) {
+  const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
+  return showUsed ? (
+    <T context="share of a usage limit that was spent">
+      <span className={className}>
+        <Var>{percent}</Var>%
+      </span>{" "}
+      used
+    </T>
+  ) : (
+    <T context="share of a usage limit that remains">
+      <span className={className}>
+        <Var>{percent}</Var>%
+      </span>{" "}
+      left
+    </T>
+  );
+}
+
 function RowTitle({
   icon,
   name,
@@ -130,21 +156,7 @@ function RowTitle({
       </span>
       {percent === null ? null : (
         <span className="text-sm whitespace-nowrap text-muted-foreground">
-          {showUsed ? (
-            <T context="share of a usage limit that was spent">
-              <span className={figure}>
-                <Var>{percent}</Var>%
-              </span>{" "}
-              used
-            </T>
-          ) : (
-            <T context="share of a usage limit that remains">
-              <span className={figure}>
-                <Var>{percent}</Var>%
-              </span>{" "}
-              left
-            </T>
-          )}
+          <ShareText percent={percent} className={figure} />
         </span>
       )}
     </>
@@ -329,21 +341,18 @@ function AccountColumns({
 }
 
 function AccountBar({
-  account,
   window,
-  fallbackName,
+  name,
   now,
 }: {
-  readonly account: LimitAccount;
   readonly window: LimitPoolMember["window"];
-  readonly fallbackName: string;
+  readonly name: string;
   readonly now: number;
 }) {
   const gt = useGT();
   const m = useMessages();
   const showUsed = useClientSettings((settings) => settings.usageLimitsShowUsed);
   const timestampFormat = usePrimarySettings((settings) => settings.timestampFormat);
-  const name = account.displayName ?? fallbackName;
   const remaining = remainingPercent(window);
   const percent = usageLimitDisplayPercent(remaining, showUsed);
   const timeLeft = paceRemainingPercent(window, now);
@@ -359,7 +368,7 @@ function AccountBar({
         showUsed
           ? gt`${{ name }}: ${{ used: percent }}% used`
           : gt`${{ name }}: ${{ remaining }}% left`,
-        formatResetsIn(window, now, m),
+        resetsAt ? gt`Resets ${{ resetsAt }}` : null,
         windowLeft,
       ]
         .filter(Boolean)
@@ -401,12 +410,12 @@ function AccountBar({
 /** A limit's pooled share beside each account's own. */
 function LimitCard({
   line,
-  fallbackName,
+  names,
   alone,
   now,
 }: {
   readonly line: LimitLine;
-  readonly fallbackName: string;
+  readonly names: ReadonlyMap<string, string>;
   /** The provider's only account, whose bar needs no name. */
   readonly alone: boolean;
   readonly now: number;
@@ -423,20 +432,14 @@ function LimitCard({
     <div role="group" aria-label={line.label} className={CARD}>
       <div className="flex min-w-0 flex-col gap-1">
         <span className="text-sm font-medium break-words text-foreground">{line.label}</span>
-        <span className="flex items-baseline gap-1.5 text-sm text-muted-foreground">
-          <span
+        <span className="text-sm text-muted-foreground">
+          <ShareText
+            percent={usageLimitDisplayPercent(window.remainingPercent, showUsed)}
             className={cn(
               "text-3xl font-semibold tracking-tight",
               warn ? "text-warning-foreground" : "text-foreground",
             )}
-          >
-            {usageLimitDisplayPercent(window.remainingPercent, showUsed)}%
-          </span>
-          {showUsed ? (
-            <T context="consumed usage percentage">used</T>
-          ) : (
-            <T context="remaining usage percentage">left</T>
-          )}
+          />
         </span>
         {lead ? (
           <span className="text-xs text-warning-foreground">{lead}</span>
@@ -453,9 +456,8 @@ function LimitCard({
             member.window ? (
               <AccountBar
                 key={member.account.key}
-                account={member.account}
                 window={member.window}
-                fallbackName={fallbackName}
+                name={names.get(member.account.key)!}
                 now={now}
               />
             ) : window.kind === "monthly" && member.account.limits.zeroSpendCap ? (
@@ -463,9 +465,7 @@ function LimitCard({
                 key={member.account.key}
                 className="flex min-w-0 gap-1.5 text-xs text-muted-foreground"
               >
-                <span className="min-w-0 truncate">
-                  {member.account.displayName ?? fallbackName}
-                </span>
+                <span className="min-w-0 truncate">{names.get(member.account.key)}</span>
                 <span className="shrink-0">{gt`$0 cap`}</span>
               </div>
             ) : (
@@ -486,7 +486,7 @@ function LimitCard({
 function AccountsCard({
   accounts,
   issues,
-  fallbackName,
+  names,
   showEnvironments,
   now,
   onAllow,
@@ -494,14 +494,15 @@ function AccountsCard({
 }: {
   readonly accounts: readonly LimitAccount[];
   readonly issues: readonly LimitIssueAccount[];
-  readonly fallbackName: string;
+  readonly names: ReadonlyMap<string, string>;
   readonly showEnvironments: boolean;
   readonly now: number;
   readonly onAllow: (issue: LimitIssueAccount) => void;
   readonly onRetry: () => void;
 }) {
   const gt = useGT();
-  const title = accounts.length + issues.length > 1 ? gt`Accounts` : gt`Account`;
+  const alone = accounts.length + issues.length === 1;
+  const title = alone ? gt`Account` : gt`Accounts`;
   return (
     <div role="group" aria-label={title} className={cn(CARD, "items-start")}>
       <span className="text-sm font-medium text-foreground">{title}</span>
@@ -510,10 +511,14 @@ function AccountsCard({
           {accounts.map((account) => (
             <div key={account.key} className="flex min-w-0 flex-col gap-1.5">
               <Who
-                displayName={account.displayName}
+                displayName={alone ? account.displayName : names.get(account.key)!}
                 email={account.email}
-                fallback={fallbackName}
-                where={accountWhere(account, showEnvironments)}
+                fallback={names.get(account.key)!}
+                // The row already names a lone account's plan.
+                where={accountWhere(
+                  alone ? { ...account, plan: undefined } : account,
+                  showEnvironments,
+                )}
               />
               <AccountCredits account={account} now={now} />
             </div>
@@ -522,9 +527,9 @@ function AccountsCard({
         {issues.map((issue) => (
           <div key={issue.key} className="flex min-w-0 flex-col gap-1.5">
             <Who
-              displayName={issue.displayName}
+              displayName={names.get(issue.key)!}
               email={issue.email}
-              fallback={fallbackName}
+              fallback={names.get(issue.key)!}
               where={issue.where}
             />
             <span className={NOTE}>
@@ -602,6 +607,7 @@ function LimitRow({
 
   const { lines, headline, only, warn, caption } = row;
   const remaining = headline.window.remainingPercent;
+  const names = limitAccountNames([...pool.accounts, ...issues], name);
 
   const head = (
     <>
@@ -618,7 +624,7 @@ function LimitRow({
       {caption ? (
         <span
           className={cn(
-            "col-span-full text-xs in-data-panel-open:hidden",
+            "col-span-full text-xs in-data-panel-open:sr-only",
             warn ? "text-warning-foreground" : "text-muted-foreground",
           )}
         >
@@ -629,7 +635,7 @@ function LimitRow({
         <span
           key={note}
           className={cn(
-            "col-span-full -mt-1 text-xs in-data-panel-open:hidden",
+            "col-span-full -mt-1 text-xs in-data-panel-open:sr-only",
             row.limitNotes.includes(note) ? "text-warning-foreground" : "text-muted-foreground",
           )}
         >
@@ -653,7 +659,7 @@ function LimitRow({
         <CollapsibleTrigger
           className={cn(
             ROW,
-            "-mx-1 w-[calc(100%+0.5rem)] rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover:[&>svg]:text-foreground data-panel-open:[&>svg]:rotate-180",
+            "relative -mx-1 w-[calc(100%+0.5rem)] rounded-md px-1 outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset hover:[&>svg]:text-foreground data-panel-open:[&>svg]:rotate-180",
           )}
         >
           {head}
@@ -664,7 +670,7 @@ function LimitRow({
               <LimitCard
                 key={limitLineKey(line)}
                 line={line}
-                fallbackName={name}
+                names={names}
                 alone={only !== null}
                 now={now}
               />
@@ -678,11 +684,14 @@ function LimitRow({
                 <ExternalUsageButton url={link.url} />
               </div>
             ))}
-            {!only || only.email || only.displayName || only.limits.resetCredits ? (
+            {!only ||
+            only.email ||
+            only.displayName ||
+            (only.redeem && only.limits.resetCredits) ? (
               <AccountsCard
                 accounts={pool.accounts}
                 issues={issues}
-                fallbackName={name}
+                names={names}
                 showEnvironments={showEnvironments}
                 now={now}
                 onAllow={onAllow}

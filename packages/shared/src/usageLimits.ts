@@ -950,6 +950,32 @@ export const limitLineWarns = (line: LimitLine) =>
 export const limitLineOnTrack = (line: LimitLine) =>
   line.window.onTrack && line.window.members.every((member) => member.window.usedPercent < 100);
 
+/**
+ * What to call each account beside its siblings. Accounts that share a name, or have none, are
+ * numbered, because their emails are hidden until asked for.
+ */
+export function limitAccountNames(
+  accounts: ReadonlyArray<{ readonly key: string; readonly displayName: string | null }>,
+  providerName: string,
+): ReadonlyMap<string, string> {
+  const nameOf = (account: { readonly displayName: string | null }) =>
+    account.displayName ?? providerName;
+  const total = new Map<string, number>();
+  for (const account of accounts) {
+    total.set(nameOf(account), (total.get(nameOf(account)) ?? 0) + 1);
+  }
+  const seen = new Map<string, number>();
+  return new Map(
+    accounts.map((account) => {
+      const name = nameOf(account);
+      if (total.get(name) === 1) return [account.key, name];
+      const number = (seen.get(name) ?? 0) + 1;
+      seen.set(name, number);
+      return [account.key, `${name} ${number}`];
+    }),
+  );
+}
+
 /** An account's own limit is in trouble when it is spent, or will be before its window resets. */
 export function accountWindowWarns(window: ServerProviderUsageWindow, now: number): boolean {
   if (window.usedPercent >= 100) return true;

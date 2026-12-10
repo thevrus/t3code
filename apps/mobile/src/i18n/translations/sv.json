@@ -10248,7 +10248,6 @@
   "c654435483563cc5": "Använd återställning",
   "6db8626a6ba79629": "Det här löser in en kredit på ditt konto och nollställer de aktuella fönstren för hastighetsbegränsning. Det går inte att ångra.",
   "83f1507db48c66df": "återställs nu",
-  "39adbae8d6cc5a6e": ["om ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "816a5b426cba009e": "Arkiv",
   "16da8b4d8924a6a2": "Chatt",
@@ -13886,8 +13885,8 @@
     " kvar"
   ],
   "2bebb2c9c65ced7b": "T3 Code kan inte visa gränser för ChatGPT-anslutningar. Visa din användning i ChatGPT eller använd en prenumerationsinloggning i Codex CLI för att se gränserna här.",
-  "be93d64f75cc0009": "använt",
-  "6dfeed3b8aa0cb30": "kvar",
   "fc4d22d805be5987": "Konto",
-  "99dc2bc33b72657d": "Konton"
+  "99dc2bc33b72657d": "Konton",
+  "aaece382549a115a": [["name"], ": ", ["used"], " % använt"],
+  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], " % kvar"]
 }

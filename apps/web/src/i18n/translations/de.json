@@ -6025,7 +6025,6 @@
   "6db8626a6ba79629": "Dadurch wird ein Guthaben auf deinem Konto eingelöst und die aktuellen Rate-Limit-Zeitfenster werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden.",
   "83f1507db48c66df": "wird jetzt zurückgesetzt",
   "f7824e97228dad3e": "Wird gleich zurückgesetzt",
-  "39adbae8d6cc5a6e": ["in ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["wird in ", ["duration"], " zurückgesetzt"],
   "57b9b005b24f55c5": "Nur Text",
@@ -23351,7 +23350,5 @@
   ],
   "aaece382549a115a": [["name"], ": ", ["used"], " % verbraucht"],
   "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], " % übrig"],
-  "99dc2bc33b72657d": "Konten",
-  "8df7cab528d61531": "verbraucht",
-  "a00e74aaa421c524": "übrig"
+  "99dc2bc33b72657d": "Konten"
 }

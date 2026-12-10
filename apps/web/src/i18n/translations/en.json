@@ -5857,7 +5857,6 @@
   "6db8626a6ba79629": "This redeems one credit on your account and clears the current rate-limit windows. It cannot be undone.",
   "83f1507db48c66df": "resets now",
   "f7824e97228dad3e": "Resets momentarily",
-  "39adbae8d6cc5a6e": ["in ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["resets in ", ["duration"]],
   "57b9b005b24f55c5": "Plain text",
@@ -22977,7 +22976,5 @@
   ],
   "aaece382549a115a": [["name"], ": ", ["used"], "% used"],
   "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% left"],
-  "99dc2bc33b72657d": "Accounts",
-  "8df7cab528d61531": "used",
-  "a00e74aaa421c524": "left"
+  "99dc2bc33b72657d": "Accounts"
 }

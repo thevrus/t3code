@@ -10313,7 +10313,6 @@
   "c654435483563cc5": "Usar redefinição",
   "6db8626a6ba79629": "Isso usa um crédito da sua conta e limpa as janelas de limite de taxa atuais. Não pode ser desfeito.",
   "83f1507db48c66df": "renova agora",
-  "39adbae8d6cc5a6e": ["em ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "816a5b426cba009e": "Arquivados",
   "16da8b4d8924a6a2": "Chat",
@@ -14012,8 +14011,8 @@
     " restante"
   ],
   "2bebb2c9c65ced7b": "O T3 Code não consegue mostrar os limites das conexões do ChatGPT. Veja seu uso no ChatGPT ou use um login de assinatura do Codex CLI para ver os limites aqui.",
-  "be93d64f75cc0009": "usado",
-  "6dfeed3b8aa0cb30": "restante",
   "fc4d22d805be5987": "Conta",
-  "99dc2bc33b72657d": "Contas"
+  "99dc2bc33b72657d": "Contas",
+  "aaece382549a115a": [["name"], ": ", ["used"], "% usado"],
+  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% restante"]
 }

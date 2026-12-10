@@ -10368,7 +10368,6 @@
   "c654435483563cc5": "Utiliser une réinitialisation",
   "6db8626a6ba79629": "Cela utilise un crédit de votre compte et efface les fenêtres de limite de débit actuelles. Cette action est irréversible.",
   "83f1507db48c66df": "réinitialisation maintenant",
-  "39adbae8d6cc5a6e": ["dans ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "816a5b426cba009e": "Archives",
   "16da8b4d8924a6a2": "Discussion",
@@ -14081,8 +14080,8 @@
     " restant"
   ],
   "2bebb2c9c65ced7b": "T3 Code ne peut pas afficher les limites des connexions ChatGPT. Consultez votre utilisation dans ChatGPT ou utilisez une connexion par abonnement Codex CLI pour voir les limites ici.",
-  "be93d64f75cc0009": "utilisés",
-  "6dfeed3b8aa0cb30": "restant",
   "fc4d22d805be5987": "Compte",
-  "99dc2bc33b72657d": "Comptes"
+  "99dc2bc33b72657d": "Comptes",
+  "aaece382549a115a": [["name"], " : ", ["used"], " % utilisé"],
+  "06ec0d8964fa64d8": [["name"], " : ", ["remaining"], " % restant"]
 }

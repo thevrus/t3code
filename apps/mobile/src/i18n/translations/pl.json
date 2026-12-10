@@ -11091,7 +11091,6 @@
   "c654435483563cc5": "Użyj resetu",
   "6db8626a6ba79629": "To realizuje jeden kredyt na Twoim koncie i czyści bieżące okna limitów szybkości. Nie można tego cofnąć.",
   "83f1507db48c66df": "resetuje się teraz",
-  "39adbae8d6cc5a6e": ["za ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "816a5b426cba009e": "Archiwum",
   "16da8b4d8924a6a2": "Czat",
@@ -15121,8 +15120,8 @@
     }
   ],
   "2bebb2c9c65ced7b": "T3 Code nie może pokazać limitów dla połączeń ChatGPT. Sprawdź użycie w ChatGPT albo użyj logowania subskrypcją Codex CLI, aby zobaczyć limity tutaj.",
-  "be93d64f75cc0009": "wykorzystano",
-  "6dfeed3b8aa0cb30": "zostało",
   "fc4d22d805be5987": "Konto",
-  "99dc2bc33b72657d": "Konta"
+  "99dc2bc33b72657d": "Konta",
+  "aaece382549a115a": [["name"], ": wykorzystano ", ["used"], "%"],
+  "06ec0d8964fa64d8": [["name"], ": zostało ", ["remaining"], "%"]
 }

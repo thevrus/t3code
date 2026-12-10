@@ -5969,7 +5969,6 @@
   "6db8626a6ba79629": "Isso usa um crédito da sua conta e limpa as janelas de limite de taxa atuais. Não pode ser desfeito.",
   "83f1507db48c66df": "renova agora",
   "f7824e97228dad3e": "Renova em instantes",
-  "39adbae8d6cc5a6e": ["em ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["renova em ", ["duration"]],
   "57b9b005b24f55c5": "Texto simples",
@@ -23284,7 +23283,5 @@
   ],
   "aaece382549a115a": [["name"], ": ", ["used"], "% usado"],
   "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], "% restante"],
-  "99dc2bc33b72657d": "Contas",
-  "8df7cab528d61531": "usado",
-  "a00e74aaa421c524": "restante"
+  "99dc2bc33b72657d": "Contas"
 }

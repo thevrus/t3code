@@ -10323,7 +10323,6 @@
   "c654435483563cc5": "Usar restablecimiento",
   "6db8626a6ba79629": "Esto canjea un crédito de tu cuenta y borra las ventanas de límite de uso actuales. No se puede deshacer.",
   "83f1507db48c66df": "se restablece ahora",
-  "39adbae8d6cc5a6e": ["en ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "816a5b426cba009e": "Archivados",
   "16da8b4d8924a6a2": "Chat",
@@ -14032,8 +14031,8 @@
     " restante"
   ],
   "2bebb2c9c65ced7b": "T3 Code no puede mostrar los límites de las conexiones de ChatGPT. Consulta tu uso en ChatGPT o usa un inicio de sesión con suscripción de Codex CLI para ver los límites aquí.",
-  "be93d64f75cc0009": "usado",
-  "6dfeed3b8aa0cb30": "restante",
   "fc4d22d805be5987": "Cuenta",
-  "99dc2bc33b72657d": "Cuentas"
+  "99dc2bc33b72657d": "Cuentas",
+  "aaece382549a115a": [["name"], ": ", ["used"], " % usado"],
+  "06ec0d8964fa64d8": [["name"], ": queda un ", ["remaining"], "%"]
 }

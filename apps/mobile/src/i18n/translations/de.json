@@ -10353,7 +10353,6 @@
   "c654435483563cc5": "Reset einlösen",
   "6db8626a6ba79629": "Dadurch wird ein Guthaben auf deinem Konto eingelöst und die aktuellen Rate-Limit-Zeitfenster werden zurückgesetzt. Dies kann nicht rückgängig gemacht werden.",
   "83f1507db48c66df": "wird jetzt zurückgesetzt",
-  "39adbae8d6cc5a6e": ["in ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "816a5b426cba009e": "Archiv",
   "16da8b4d8924a6a2": "Chat",
@@ -14078,8 +14077,8 @@
     " übrig"
   ],
   "2bebb2c9c65ced7b": "T3 Code kann für ChatGPT-Verbindungen keine Limits anzeigen. Sieh dir deine Nutzung in ChatGPT an oder verwende ein Codex-CLI-Abo-Login, um die Limits hier zu sehen.",
-  "be93d64f75cc0009": "verbraucht",
-  "6dfeed3b8aa0cb30": "übrig",
   "fc4d22d805be5987": "Konto",
-  "99dc2bc33b72657d": "Konten"
+  "99dc2bc33b72657d": "Konten",
+  "aaece382549a115a": [["name"], ": ", ["used"], " % verbraucht"],
+  "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], " % übrig"]
 }

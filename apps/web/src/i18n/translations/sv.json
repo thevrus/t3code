@@ -5930,7 +5930,6 @@
   "6db8626a6ba79629": "Det här löser in en kredit på ditt konto och nollställer de aktuella fönstren för hastighetsbegränsning. Det går inte att ångra.",
   "83f1507db48c66df": "återställs nu",
   "f7824e97228dad3e": "Återställs strax",
-  "39adbae8d6cc5a6e": ["om ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["återställs om ", ["duration"]],
   "57b9b005b24f55c5": "Oformaterad text",
@@ -23121,7 +23120,5 @@
   ],
   "aaece382549a115a": [["name"], ": ", ["used"], " % använt"],
   "06ec0d8964fa64d8": [["name"], ": ", ["remaining"], " % kvar"],
-  "99dc2bc33b72657d": "Konton",
-  "8df7cab528d61531": "använt",
-  "a00e74aaa421c524": "kvar"
+  "99dc2bc33b72657d": "Konton"
 }

@@ -86,6 +86,30 @@ it("names each subscription and its own share once the provider is opened", asyn
   await expect.element(accounts.getByText("Pro")).toBeVisible();
 });
 
+it("tells unnamed accounts apart when only one of them has a limit", async () => {
+  const unnamed = (id: string, windows: ServerProviderUsageLimits["windows"]) => ({
+    ...claude(id, `${id}@example.com`, "Max", { windows }),
+    displayName: undefined,
+  });
+  const weekly = { ...session(30), id: "seven_day", kind: "weekly" as const, label: "Weekly" };
+  await using screen = await render(
+    limits([unnamed("first", [session(60)]), unnamed("second", [session(10), weekly])]),
+  );
+  await screen.getByRole("button", { name: /Claude 2 accounts/ }).click();
+  const bars = (label: string) =>
+    screen
+      .getByRole("group", { name: label })
+      .getByRole("img")
+      .elements()
+      .map((bar) => bar.getAttribute("aria-label")?.split("%")[0]);
+  await expect.element(screen.getByRole("group", { name: "Weekly" })).toBeVisible();
+  expect(bars("Session").toSorted()).toEqual(["Claude 1: 40", "Claude 2: 90"]);
+  expect(bars("Weekly")).toEqual(["Claude 2: 70"]);
+  await expect
+    .element(screen.getByRole("group", { name: "Accounts" }).getByText("Claude 2"))
+    .toBeVisible();
+});
+
 it("shows whose limits a lone account's row holds", async () => {
   await using screen = await render(
     limits([claude("Claude Work", "work@example.com", "Max 20x", { windows: [session(60)] })]),

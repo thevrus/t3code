@@ -11,6 +11,7 @@ import { describe, expect, it } from "vite-plus/test";
 
 import {
   accountWindowWarns,
+  limitAccountNames,
   limitLineOnTrack,
   type LimitAccount,
   type LimitIssueAccount,
@@ -1139,6 +1140,18 @@ describe("provider row summary", () => {
     expect(warns(40, 2)).toBe(false);
     // 2% of the window has passed.
     expect(warns(20, 4.9)).toBe(false);
+  });
+
+  it("numbers accounts only when their names would not tell them apart", () => {
+    const names = (...displayNames: readonly (string | null)[]) => [
+      ...limitAccountNames(
+        displayNames.map((displayName, index) => ({ key: `${index}`, displayName })),
+        "Claude",
+      ).values(),
+    ];
+    expect(names("Home", "Work")).toEqual(["Home", "Work"]);
+    expect(names(null, "Work", null)).toEqual(["Claude 1", "Work", "Claude 2"]);
+    expect(names("MT", "MT")).toEqual(["MT 1", "MT 2"]);
   });
 
   it("is not on track while one of the pooled accounts is out", () => {

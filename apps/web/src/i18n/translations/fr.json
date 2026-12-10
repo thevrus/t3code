@@ -5996,7 +5996,6 @@
   "6db8626a6ba79629": "Cela utilise un crédit de votre compte et efface les fenêtres de limite de débit actuelles. Cette action est irréversible.",
   "83f1507db48c66df": "réinitialisation maintenant",
   "f7824e97228dad3e": "Réinitialisation imminente",
-  "39adbae8d6cc5a6e": ["dans ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["réinitialisation dans ", ["duration"]],
   "57b9b005b24f55c5": "Texte brut",
@@ -23383,7 +23382,5 @@
   ],
   "aaece382549a115a": [["name"], " : ", ["used"], " % utilisé"],
   "06ec0d8964fa64d8": [["name"], " : ", ["remaining"], " % restant"],
-  "99dc2bc33b72657d": "Comptes",
-  "8df7cab528d61531": "utilisés",
-  "a00e74aaa421c524": "restant"
+  "99dc2bc33b72657d": "Comptes"
 }

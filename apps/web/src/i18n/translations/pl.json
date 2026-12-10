@@ -6683,7 +6683,6 @@
   "6db8626a6ba79629": "To wykorzystuje jeden kredyt na Twoim koncie i czyści bieżące okna limitów szybkości. Nie można tego cofnąć.",
   "83f1507db48c66df": "resetuje się teraz",
   "f7824e97228dad3e": "Resetuje się za chwilę",
-  "39adbae8d6cc5a6e": ["za ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["resetuje się za ", ["duration"]],
   "57b9b005b24f55c5": "Zwykły tekst",
@@ -24921,7 +24920,5 @@
   ],
   "aaece382549a115a": [["name"], ": wykorzystano ", ["used"], "%"],
   "06ec0d8964fa64d8": [["name"], ": zostało ", ["remaining"], "%"],
-  "99dc2bc33b72657d": "Konta",
-  "8df7cab528d61531": "wykorzystano",
-  "a00e74aaa421c524": "zostało"
+  "99dc2bc33b72657d": "Konta"
 }

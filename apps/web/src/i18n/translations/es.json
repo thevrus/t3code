@@ -5969,7 +5969,6 @@
   "6db8626a6ba79629": "Esto canjea un crédito de tu cuenta y borra las ventanas de límite de uso actuales. No se puede deshacer.",
   "83f1507db48c66df": "se restablece ahora",
   "f7824e97228dad3e": "Se restablece en un momento",
-  "39adbae8d6cc5a6e": ["en ", ["duration"]],
   "ef8e07afd76da1f0": ["↻ ", ["duration"]],
   "cae675e4fe1f0bae": ["se restablece en ", ["duration"]],
   "57b9b005b24f55c5": "Texto sin formato",
@@ -23276,7 +23275,5 @@
   ],
   "aaece382549a115a": [["name"], ": ", ["used"], " % usado"],
   "06ec0d8964fa64d8": [["name"], ": queda un ", ["remaining"], "%"],
-  "99dc2bc33b72657d": "Cuentas",
-  "8df7cab528d61531": "usado",
-  "a00e74aaa421c524": "restante"
+  "99dc2bc33b72657d": "Cuentas"
 }

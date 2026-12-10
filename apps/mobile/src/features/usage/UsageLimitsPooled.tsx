@@ -12,6 +12,7 @@ import {
   collectLimitSourceNotices,
   httpQuotaPool,
   type LimitAccount,
+  limitAccountNames,
   type LimitIssueAccount,
   type LimitLine,
   limitLineKey,
@@ -74,6 +75,31 @@ function Meter({ remaining, warn }: { readonly remaining: number; readonly warn:
   );
 }
 
+function ShareText({
+  remaining,
+  className,
+}: {
+  readonly remaining: number;
+  readonly className: string;
+}) {
+  const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
+  return showUsed ? (
+    <T context="share of a usage limit that was spent">
+      <Text className={className}>
+        <Var>{usageLimitDisplayPercent(remaining, true)}</Var>%
+      </Text>{" "}
+      used
+    </T>
+  ) : (
+    <T context="share of a usage limit that remains">
+      <Text className={className}>
+        <Var>{remaining}</Var>%
+      </Text>{" "}
+      left
+    </T>
+  );
+}
+
 function RowTitle({
   icon,
   name,
@@ -90,7 +116,6 @@ function RowTitle({
   /** Null when the row has nothing to open. */
   readonly expanded?: boolean | null;
 }) {
-  const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
   const figure = cn(
     "font-t3-bold tabular-nums",
     warn ? "text-warning-foreground" : "text-foreground",
@@ -115,21 +140,7 @@ function RowTitle({
       </View>
       {remaining === null ? null : (
         <Text className="text-base text-foreground-muted">
-          {showUsed ? (
-            <T context="share of a usage limit that was spent">
-              <Text className={figure}>
-                <Var>{usageLimitDisplayPercent(remaining, true)}</Var>%
-              </Text>{" "}
-              used
-            </T>
-          ) : (
-            <T context="share of a usage limit that remains">
-              <Text className={figure}>
-                <Var>{remaining}</Var>%
-              </Text>{" "}
-              left
-            </T>
-          )}
+          <ShareText remaining={remaining} className={figure} />
         </Text>
       )}
       {expanded === null ? null : (
@@ -319,26 +330,29 @@ function Block({
 }
 
 function AccountBar({
-  account,
   window,
-  fallbackName,
+  name,
   now,
 }: {
-  readonly account: LimitAccount;
   readonly window: LimitPoolMember["window"];
-  readonly fallbackName: string;
+  readonly name: string;
   readonly now: number;
 }) {
+  const gt = useGT();
   const m = useMessages();
   const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
-  const name = account.displayName ?? fallbackName;
   const remaining = remainingPercent(window);
   const percent = usageLimitDisplayPercent(remaining, showUsed);
   const warn = accountWindowWarns(window, now);
   return (
     <View
       accessible
-      accessibilityLabel={[name, `${percent}%`, formatResetsIn(window, now, m)]
+      accessibilityLabel={[
+        showUsed
+          ? gt`${{ name }}: ${{ used: percent }}% used`
+          : gt`${{ name }}: ${{ remaining }}% left`,
+        formatResetsIn(window, now, m),
+      ]
         .filter(Boolean)
         .join(", ")}
       className="gap-1.5"
@@ -367,13 +381,13 @@ function AccountBar({
 /** A limit's pooled share with each account's own. */
 function LimitBlock({
   line,
-  fallbackName,
+  names,
   alone,
   now,
   wide,
 }: {
   readonly line: LimitLine;
-  readonly fallbackName: string;
+  readonly names: ReadonlyMap<string, string>;
   /** The provider's only account, whose bar needs no name. */
   readonly alone: boolean;
   readonly now: number;
@@ -382,7 +396,6 @@ function LimitBlock({
   const gt = useGT();
   const m = useMessages();
   const upcomingDay = useUpcomingDay(now);
-  const showUsed = useAtomValue(usageLimitsShowUsedAtom) === true;
   const { window } = line;
   const warn = limitLineWarns(line);
   const lead = limitLeadText(line, m);
@@ -393,21 +406,15 @@ function LimitBlock({
       title={
         <View accessible className="gap-1">
           <Text className="text-sm font-t3-medium text-foreground">{line.label}</Text>
-          <View className="flex-row items-baseline gap-1.5">
-            <Text
+          <Text className={NOTE}>
+            <ShareText
+              remaining={window.remainingPercent}
               className={cn(
                 "text-3xl font-t3-bold tabular-nums",
                 warn ? "text-warning-foreground" : "text-foreground",
               )}
-            >
-              {usageLimitDisplayPercent(window.remainingPercent, showUsed)}%
-            </Text>
-            <Text className={NOTE}>
-              {showUsed
-                ? gt({ context: "consumed usage percentage" })`used`
-                : gt({ context: "remaining usage percentage" })`left`}
-            </Text>
-          </View>
+            />
+          </Text>
           {lead ? (
             <Text className="text-sm text-warning-foreground">{lead}</Text>
           ) : limitLineOnTrack(line) ? (
@@ -425,15 +432,17 @@ function LimitBlock({
           reported ? (
             <AccountBar
               key={account.key}
-              account={account}
               window={reported}
-              fallbackName={fallbackName}
+              name={names.get(account.key)!}
               now={now}
             />
           ) : window.kind === "monthly" && account.limits.zeroSpendCap ? (
-            <Text key={account.key} numberOfLines={1} className={NOTE}>
-              {account.displayName ?? fallbackName} {gt`$0 cap`}
-            </Text>
+            <View key={account.key} accessible className="flex-row gap-1.5">
+              <Text numberOfLines={1} className={cn(NOTE, "min-w-0 shrink")}>
+                {names.get(account.key)}
+              </Text>
+              <Text className={NOTE}>{gt`$0 cap`}</Text>
+            </View>
           ) : null,
         )
       )}
@@ -498,6 +507,7 @@ function LimitRow({
 
   const { lines, headline, only, warn } = row;
   const remaining = headline.window.remainingPercent;
+  const names = limitAccountNames([...pool.accounts, ...issues], name);
   const expanded = row.expandable && (toggled ?? defaultOpen);
   const notes = [...row.limitNotes, ...row.accountNotes];
   const head = (
@@ -566,7 +576,7 @@ function LimitRow({
             <LimitBlock
               key={limitLineKey(line)}
               line={line}
-              fallbackName={name}
+              names={names}
               alone={only !== null}
               now={now}
               wide={wide}
@@ -585,7 +595,7 @@ function LimitRow({
               <ManageUsage url={link.url} />
             </View>
           ))}
-          {!only || only.email || only.displayName || only.limits.resetCredits ? (
+          {!only || only.email || only.displayName || (only.redeem && only.limits.resetCredits) ? (
             <Block
               wide={wide}
               title={
@@ -597,10 +607,14 @@ function LimitRow({
               {pool.accounts.map((account) => (
                 <View key={account.key} className="gap-2">
                   <Who
-                    displayName={account.displayName}
+                    displayName={only ? only.displayName : names.get(account.key)!}
                     email={account.email}
                     fallback={name}
-                    where={accountWhere(account, showEnvironments)}
+                    // The row already names a lone account's plan.
+                    where={accountWhere(
+                      only ? { ...only, plan: undefined } : account,
+                      showEnvironments,
+                    )}
                   />
                   <AccountCredits account={account} now={now} />
                 </View>
@@ -608,7 +622,7 @@ function LimitRow({
               {issues.map((issue) => (
                 <View key={issue.key} className="gap-2">
                   <Who
-                    displayName={issue.displayName}
+                    displayName={names.get(issue.key)!}
                     email={issue.email}
                     fallback={name}
                     where={issue.where}

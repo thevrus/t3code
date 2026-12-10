@@ -26,7 +26,13 @@ vi.mock("react-native", () => ({
       {children}
     </button>
   ),
-  View: ({ children }: { children?: ReactNode }) => <div>{children}</div>,
+  View: ({
+    children,
+    accessibilityLabel,
+  }: {
+    children?: ReactNode;
+    accessibilityLabel?: string;
+  }) => <div aria-label={accessibilityLabel}>{children}</div>,
 }));
 vi.mock("@effect/atom-react", () => ({ useAtomValue: () => false }));
 vi.mock("../../components/ProviderIcon", () => ({ ProviderIcon: () => null }));
@@ -117,7 +123,9 @@ function show(providers: readonly ServerProvider[], onRetry = () => {}) {
     [...container.querySelectorAll("button")].find((element) =>
       element.textContent?.includes(label),
     );
-  return { text: () => container.textContent ?? "", button };
+  const bars = () =>
+    [...container.querySelectorAll("div[aria-label]")].map((bar) => bar.getAttribute("aria-label"));
+  return { text: () => container.textContent ?? "", button, bars };
 }
 
 describe("mobile usage limits", () => {
@@ -134,8 +142,10 @@ describe("mobile usage limits", () => {
     const row = screen.button("2 accounts")!;
     expect(screen.text()).not.toContain("Claude Work");
     act(() => row.click());
-    expect(screen.text()).toMatch(/Claude Home.*90%/);
-    expect(screen.text()).toMatch(/Claude Work.*40%/);
+    expect(screen.bars().toSorted()).toEqual([
+      "Claude Home: 90% left, resets in 2h",
+      "Claude Work: 40% left, resets in 2h",
+    ]);
     act(() => row.click());
     expect(screen.text()).not.toContain("Claude Work");
   });
