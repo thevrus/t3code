@@ -79,8 +79,12 @@ it("names each subscription and its own share once the provider is opened", asyn
   );
   await screen.getByRole("button", { name: /Claude 2 accounts/ }).click();
   const limit = screen.getByRole("group", { name: "Session" });
-  await expect.element(limit.getByRole("img", { name: /^Claude Work: 40% left/ })).toBeVisible();
-  await expect.element(limit.getByRole("img", { name: /^Claude Home: 90% left/ })).toBeVisible();
+  await expect
+    .element(limit.getByRole("img", { name: /^Claude Work: 40% left.*Resets/ }))
+    .toBeVisible();
+  await expect
+    .element(limit.getByRole("img", { name: /^Claude Home: 90% left.*Resets/ }))
+    .toBeVisible();
   const accounts = screen.getByRole("group", { name: "Accounts" });
   await expect.element(accounts.getByText("Max 20x")).toBeVisible();
   await expect.element(accounts.getByText("Pro")).toBeVisible();
@@ -117,7 +121,30 @@ it("shows whose limits a lone account's row holds", async () => {
   await screen.getByRole("button", { name: /Claude Max 20x/ }).click();
   await expect.element(screen.getByText("Claude Work")).toBeVisible();
   await expect
+    .element(screen.getByRole("group", { name: "Account" }).getByText("Max 20x"))
+    .not.toBeInTheDocument();
+  await expect
     .element(screen.getByRole("button", { name: "Toggle account email visibility" }))
+    .toBeVisible();
+});
+
+it("tells unnamed accounts apart when none of them can be read", async () => {
+  const unnamed = (id: string) => ({
+    ...claude(id, `${id}@example.com`, "Max", { needsUsageAccess: true }),
+    displayName: undefined,
+  });
+  await using screen = await render(limits([unnamed("first"), unnamed("second")]));
+  await expect.element(screen.getByText("Claude 1")).toBeVisible();
+  await expect.element(screen.getByText("Claude 2")).toBeVisible();
+});
+
+it("keeps the row's status in its name for screen readers once opened", async () => {
+  await using screen = await render(
+    limits([claude("Claude Work", "work@example.com", "Max 20x", { windows: [session(60)] })]),
+  );
+  await screen.getByRole("button", { name: /Claude Max 20x/ }).click();
+  await expect
+    .element(screen.getByRole("button", { name: /Claude Max 20x.*Resets in 2h/, expanded: true }))
     .toBeVisible();
 });
 

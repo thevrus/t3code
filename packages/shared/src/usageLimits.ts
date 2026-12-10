@@ -964,13 +964,14 @@ export function limitAccountNames(
   for (const account of accounts) {
     total.set(nameOf(account), (total.get(nameOf(account)) ?? 0) + 1);
   }
-  const seen = new Map<string, number>();
+  const taken = new Set(total.keys());
   return new Map(
     accounts.map((account) => {
       const name = nameOf(account);
       if (total.get(name) === 1) return [account.key, name];
-      const number = (seen.get(name) ?? 0) + 1;
-      seen.set(name, number);
+      let number = 1;
+      while (taken.has(`${name} ${number}`)) number += 1;
+      taken.add(`${name} ${number}`);
       return [account.key, `${name} ${number}`];
     }),
   );

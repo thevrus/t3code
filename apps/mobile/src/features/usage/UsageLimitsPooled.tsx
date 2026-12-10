@@ -481,6 +481,7 @@ function LimitRow({
   const upcomingDay = useUpcomingDay(now);
   const [toggled, setToggled] = useState<boolean | null>(null);
   const row = pool ? describeLimitRow(pool, issues, now, upcomingDay, m) : null;
+  const names = limitAccountNames([...(pool?.accounts ?? []), ...issues], name);
   const rowClass = cn(ROW, !first && "border-t");
 
   if (!pool || !row) {
@@ -492,7 +493,7 @@ function LimitRow({
           <View key={issue.key} className="gap-2">
             {issues.length > 1 ? (
               <Who
-                displayName={issue.displayName}
+                displayName={names.get(issue.key)!}
                 email={issue.email}
                 fallback={name}
                 where={issue.where}
@@ -507,7 +508,6 @@ function LimitRow({
 
   const { lines, headline, only, warn } = row;
   const remaining = headline.window.remainingPercent;
-  const names = limitAccountNames([...pool.accounts, ...issues], name);
   const expanded = row.expandable && (toggled ?? defaultOpen);
   const notes = [...row.limitNotes, ...row.accountNotes];
   const head = (

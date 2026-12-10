@@ -1152,6 +1152,7 @@ describe("provider row summary", () => {
     expect(names("Home", "Work")).toEqual(["Home", "Work"]);
     expect(names(null, "Work", null)).toEqual(["Claude 1", "Work", "Claude 2"]);
     expect(names("MT", "MT")).toEqual(["MT 1", "MT 2"]);
+    expect(names("Claude 2", null, null)).toEqual(["Claude 2", "Claude 1", "Claude 3"]);
   });
 
   it("is not on track while one of the pooled accounts is out", () => {

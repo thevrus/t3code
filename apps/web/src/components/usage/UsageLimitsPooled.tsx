@@ -566,6 +566,7 @@ function LimitRow({
   const [askingKey, setAskingKey] = useState<string | null>(null);
   const upcomingDay = useUpcomingDay(now);
   const row = pool ? describeLimitRow(pool, issues, now, upcomingDay, m) : null;
+  const names = limitAccountNames([...(pool?.accounts ?? []), ...issues], name);
   const onAllow = (issue: LimitIssueAccount) => setAskingKey(issue.key);
   const asked = issues.find((issue) => issue.key === askingKey);
   const accessDialog = asked?.access ? (
@@ -589,7 +590,7 @@ function LimitRow({
               <div key={issue.key} className={NOTE}>
                 {issues.length > 1 ? (
                   <Who
-                    displayName={issue.displayName}
+                    displayName={names.get(issue.key)!}
                     email={issue.email}
                     fallback={name}
                     where={issue.where}
@@ -607,7 +608,6 @@ function LimitRow({
 
   const { lines, headline, only, warn, caption } = row;
   const remaining = headline.window.remainingPercent;
-  const names = limitAccountNames([...pool.accounts, ...issues], name);
 
   const head = (
     <>
